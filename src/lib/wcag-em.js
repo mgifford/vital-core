@@ -14,7 +14,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildAcrData } from './acr.js';
+import { buildAcrData, criterionEvidenceNote } from './acr.js';
 
 const esc = (value) => String(value ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -32,19 +32,26 @@ function uniqueExamples(scMap, limit = 50) {
 }
 
 export function buildWcagEmData(target, summary, week) {
-  const acr = buildAcrData(summary);
-  const conformance = target.findingPolicy?.conformance ?? { version: '2.2', level: 'AA' };
+  const configured = target.findingPolicy?.conformance ?? {};
+  const conformance = {
+    ...configured,
+    version: String(configured.version ?? '2.2').trim(),
+    level: String(configured.level ?? 'AA').toUpperCase(),
+  };
+  const acr = buildAcrData(summary, conformance);
   const criteria = [...acr.scMap.values()].map((entry) => ({
     sc: entry.sc,
     name: entry.name,
     level: entry.level,
+    introduced_in: entry.ver,
     outcome: entry.pagesAffected > 0 ? 'failed' : 'not_evaluated',
     pages_affected: entry.pagesAffected,
+    pages_affected_basis: entry.pagesAffectedBasis,
+    engine_evidence: entry.engineEvidence,
+    verification_status: entry.pagesAffected > 0 ? 'unverified_automated' : 'not_evaluated',
     engines: entry.engines,
     evidence_examples: (entry.examples ?? []).slice(0, 3),
-    note: entry.pagesAffected > 0
-      ? `Automated evidence found this criterion failing on ${entry.pagesAffected} page(s).`
-      : 'No manual conformance outcome was recorded. Absence of an automated failure is not a pass.',
+    note: criterionEvidenceNote(entry),
   }));
   const failed = criteria.filter((entry) => entry.outcome === 'failed');
   const notEvaluated = criteria.filter((entry) => entry.outcome === 'not_evaluated');
@@ -78,7 +85,8 @@ export function buildWcagEmData(target, summary, week) {
     },
     sample: {
       pages_scanned: acr.pagesScanned,
-      pages_audited: summary.pagesAudited ?? Math.max(acr.axePages, acr.alfaPages),
+      pages_audited: summary.pagesAudited ?? null,
+      engine_tested_pages: { axe: acr.axePages, alfa: acr.alfaPages },
       structured_sample: [],
       random_sample: [],
       not_wcag_em_sample: true,
@@ -87,6 +95,7 @@ export function buildWcagEmData(target, summary, week) {
       evidence_examples_note: 'Examples cited by stored findings, not a complete sample list.',
     },
     results: {
+      criteria_scope: { version: String(conformance.version ?? '2.2'), level: conformance.level === 'A' ? 'A' : 'AA' },
       criteria_total: criteria.length,
       failed: failed.length,
       not_evaluated: notEvaluated.length,
@@ -102,7 +111,8 @@ export function buildWcagEmData(target, summary, week) {
     limitations: [
       'The sample is not a WCAG-EM representative sample and pages are not selected for page-type or functionality coverage.',
       'Automated tools find only a subset of accessibility barriers; no manual AT, keyboard or user testing was performed.',
-      'A criterion with no automated failure is not evaluated, not passed.',
+      'A criterion with no automated finding is not evaluated, not passed. Affected-page counts are lower bounds if the stored rule URL lists are incomplete.',
+      ...(conformance.level === 'AAA' ? ['The configured target is AAA, but this automated export enumerates only A and AA criteria. AAA coverage is not established.'] : []),
       'No commissioner, evaluator sign-off, accessibility support baseline or additional evaluation requirements are established.',
       'The JSON is a VITAL evidence export, not a native W3C WCAG-EM Report Tool import file.',
     ],
@@ -115,10 +125,10 @@ export function buildWcagEmJson(target, summary, week) {
 
 export function renderWcagEmHtml(target, summary, week, data = buildWcagEmData(target, summary, week)) {
   const rows = data.results.criteria.map((criterion) => `<tr>
-  <td><a href="https://www.w3.org/WAI/WCAG22/Understanding/${criterion.name.toLowerCase().replace(/[(),.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}/">${esc(criterion.sc)}</a> ${esc(criterion.name)}</td>
+  <td><a href="https://www.w3.org/WAI/WCAG${esc(data.results.criteria_scope.version.replace('.', ''))}/Understanding/${criterion.name.toLowerCase().replace(/[(),.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}/">${esc(criterion.sc)}</a> ${esc(criterion.name)}</td>
   <td>${esc(criterion.level)}</td>
-  <td><span class="outcome ${esc(criterion.outcome)}">${criterion.outcome === 'failed' ? 'Failure found' : 'Not evaluated'}</span></td>
-  <td>${criterion.pages_affected ? `${criterion.pages_affected} page(s)` : '—'}</td>
+  <td><span class="outcome ${esc(criterion.outcome)}">${criterion.outcome === 'failed' ? 'Automated finding' : 'Not evaluated'}</span></td>
+  <td>${criterion.pages_affected ? `${criterion.pages_affected_basis === 'lower_bound' ? 'At least ' : ''}${criterion.pages_affected} page(s)` : '—'}</td>
   <td>${esc(criterion.note)}</td>
 </tr>`).join('\n');
   const steps = data.wcag_em_steps.map((step) => `<li><strong>Step ${step.step}: ${esc(step.name)}</strong> — ${esc(step.status)}. ${esc(step.note)}</li>`).join('');
@@ -151,7 +161,7 @@ The weekly sample is not a WCAG-EM representative sample, and no manual assistiv
 <dl>
 <dt>Website</dt><dd>${esc(data.website.name)}</dd>
 <dt>Conformance target</dt><dd>${esc(data.evaluation.conformance_target.standard)} ${esc(data.evaluation.conformance_target.version)} ${esc(data.evaluation.conformance_target.level)}</dd>
-<dt>Pages scanned / audited</dt><dd>${data.sample.pages_scanned} / ${data.sample.pages_audited}</dd>
+<dt>Pages scanned / audited</dt><dd>${data.sample.pages_scanned ?? 'Not recorded'} / ${data.sample.pages_audited ?? 'Not recorded'}</dd>
 <dt>Commissioner</dt><dd>Not established</dd>
 </dl>
 
@@ -164,9 +174,9 @@ The weekly sample is not a WCAG-EM representative sample, and no manual assistiv
 <p class="meta">Tools: ${data.evaluation.tools.map((tool) => `${esc(tool.name)} ${esc(tool.version ?? 'version not recorded')}`).join('; ')}.</p>
 
 <h2>4. Results by success criterion</h2>
-<p>${data.results.failed} criterion/criteria with automated failures; ${data.results.not_evaluated} not evaluated. "Not evaluated" is not a pass.</p>
+<p>${data.results.failed} criterion/criteria with unverified automated findings; ${data.results.not_evaluated} not evaluated. "Not evaluated" is not a pass.</p>
 <div style="overflow-x:auto"><table>
-<caption>Automated evidence by WCAG success criterion (${data.results.criteria_total} A/AA criteria)</caption>
+<caption>Automated evidence by WCAG success criterion (${data.results.criteria_total} criteria through level ${esc(data.results.criteria_scope.level)})</caption>
 <thead><tr><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">Outcome</th><th scope="col">Pages affected</th><th scope="col">Evidence / limitation</th></tr></thead>
 <tbody>${rows}</tbody>
 </table></div>

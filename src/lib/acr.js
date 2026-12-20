@@ -12,150 +12,113 @@
  *               VPAT-style Level A + Level AA tables with adherence labels.
  *   acr.zip   — Bundle of the above two files for easy download.
  *
- * Adherence level mapping (OpenACR vocabulary):
- *   does-not-support  — automated scan found failures for this SC on ≥1 page
- *   partially-supports — failures on a small fraction of scanned pages (<5%)
- *   not-evaluated     — no manual conformance outcome exists (including every
- *                       criterion where automation found no failure)
+ * Automated findings are evidence, not product-level adherence outcomes.
+ * All criteria are not-evaluated until a qualified reviewer completes the
+ * artifact. Per-engine tested populations and affected-page counts are
+ * reported in notes; complete URL lists establish a union, otherwise the
+ * affected-page count is explicitly a lower bound.
  *
- * This is an *incomplete automated evidence draft*, not an ACR. Absence of an
- * automated failure is not support. Every A/AA criterion without a manual
- * outcome is marked not-evaluated and listed in the incomplete note. Human
- * testers must complete and sign the document before publication.
- *
- * Only the web component is populated (electronic-docs, software, and
- * authoring-tool are marked not-applicable — this tool scans public web pages).
+ * Only the web component has automated evidence. Electronic documents,
+ * software, and authoring tools remain not evaluated.
  */
 
 import { repoUrl } from './repo-links.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { resolveWcag } from './wcag.js';
+import { evaluationCriteria, resolveWcag } from './wcag.js';
 import { FAVICON_DATA_URI } from './brand.js';
 
-// All WCAG 2.2 Success Criteria in catalog order, with level and version.
-// This is the complete set for a WCAG 2.2 A+AA conformance target.
-const WCAG_CATALOG = [
-  // Level A
-  { sc: '1.1.1', name: 'Non-text Content',                              level: 'A',  ver: '2.0' },
-  { sc: '1.2.1', name: 'Audio-only and Video-only (Prerecorded)',        level: 'A',  ver: '2.0' },
-  { sc: '1.2.2', name: 'Captions (Prerecorded)',                         level: 'A',  ver: '2.0' },
-  { sc: '1.2.3', name: 'Audio Description or Media Alternative (Prerecorded)', level: 'A', ver: '2.0' },
-  { sc: '1.3.1', name: 'Info and Relationships',                         level: 'A',  ver: '2.0' },
-  { sc: '1.3.2', name: 'Meaningful Sequence',                            level: 'A',  ver: '2.0' },
-  { sc: '1.3.3', name: 'Sensory Characteristics',                        level: 'A',  ver: '2.0' },
-  { sc: '1.4.1', name: 'Use of Color',                                   level: 'A',  ver: '2.0' },
-  { sc: '1.4.2', name: 'Audio Control',                                  level: 'A',  ver: '2.0' },
-  { sc: '2.1.1', name: 'Keyboard',                                       level: 'A',  ver: '2.0' },
-  { sc: '2.1.2', name: 'No Keyboard Trap',                               level: 'A',  ver: '2.0' },
-  { sc: '2.1.4', name: 'Character Key Shortcuts',                        level: 'A',  ver: '2.1' },
-  { sc: '2.2.1', name: 'Timing Adjustable',                              level: 'A',  ver: '2.0' },
-  { sc: '2.2.2', name: 'Pause, Stop, Hide',                              level: 'A',  ver: '2.0' },
-  { sc: '2.3.1', name: 'Three Flashes or Below Threshold',               level: 'A',  ver: '2.0' },
-  { sc: '2.4.1', name: 'Bypass Blocks',                                  level: 'A',  ver: '2.0' },
-  { sc: '2.4.2', name: 'Page Titled',                                    level: 'A',  ver: '2.0' },
-  { sc: '2.4.3', name: 'Focus Order',                                    level: 'A',  ver: '2.0' },
-  { sc: '2.4.4', name: 'Link Purpose (In Context)',                      level: 'A',  ver: '2.0' },
-  { sc: '2.5.1', name: 'Pointer Gestures',                               level: 'A',  ver: '2.1' },
-  { sc: '2.5.2', name: 'Pointer Cancellation',                           level: 'A',  ver: '2.1' },
-  { sc: '2.5.3', name: 'Label in Name',                                  level: 'A',  ver: '2.1' },
-  { sc: '2.5.4', name: 'Motion Actuation',                               level: 'A',  ver: '2.1' },
-  { sc: '3.1.1', name: 'Language of Page',                               level: 'A',  ver: '2.0' },
-  { sc: '3.2.1', name: 'On Focus',                                       level: 'A',  ver: '2.0' },
-  { sc: '3.2.2', name: 'On Input',                                       level: 'A',  ver: '2.0' },
-  { sc: '3.2.6', name: 'Consistent Help',                                level: 'A',  ver: '2.2' },
-  { sc: '3.3.1', name: 'Error Identification',                           level: 'A',  ver: '2.0' },
-  { sc: '3.3.2', name: 'Labels or Instructions',                         level: 'A',  ver: '2.0' },
-  { sc: '3.3.7', name: 'Redundant Entry',                                level: 'A',  ver: '2.2' },
-  { sc: '4.1.2', name: 'Name, Role, Value',                              level: 'A',  ver: '2.0' },
-  // Level AA
-  { sc: '1.2.4', name: 'Captions (Live)',                                level: 'AA', ver: '2.0' },
-  { sc: '1.2.5', name: 'Audio Description (Prerecorded)',                level: 'AA', ver: '2.0' },
-  { sc: '1.3.4', name: 'Orientation',                                    level: 'AA', ver: '2.1' },
-  { sc: '1.3.5', name: 'Identify Input Purpose',                         level: 'AA', ver: '2.1' },
-  { sc: '1.4.3', name: 'Contrast (Minimum)',                             level: 'AA', ver: '2.0' },
-  { sc: '1.4.4', name: 'Resize Text',                                    level: 'AA', ver: '2.0' },
-  { sc: '1.4.5', name: 'Images of Text',                                 level: 'AA', ver: '2.0' },
-  { sc: '1.4.10', name: 'Reflow',                                        level: 'AA', ver: '2.1' },
-  { sc: '1.4.11', name: 'Non-text Contrast',                             level: 'AA', ver: '2.1' },
-  { sc: '1.4.12', name: 'Text Spacing',                                  level: 'AA', ver: '2.1' },
-  { sc: '1.4.13', name: 'Content on Hover or Focus',                     level: 'AA', ver: '2.1' },
-  { sc: '2.4.5', name: 'Multiple Ways',                                  level: 'AA', ver: '2.0' },
-  { sc: '2.4.6', name: 'Headings and Labels',                            level: 'AA', ver: '2.0' },
-  { sc: '2.4.7', name: 'Focus Visible',                                  level: 'AA', ver: '2.0' },
-  { sc: '2.4.11', name: 'Focus Not Obscured (Minimum)',                  level: 'AA', ver: '2.2' },
-  { sc: '2.5.7', name: 'Dragging Movements',                             level: 'AA', ver: '2.2' },
-  { sc: '2.5.8', name: 'Target Size (Minimum)',                          level: 'AA', ver: '2.2' },
-  { sc: '3.1.2', name: 'Language of Parts',                              level: 'AA', ver: '2.0' },
-  { sc: '3.2.3', name: 'Consistent Navigation',                          level: 'AA', ver: '2.0' },
-  { sc: '3.2.4', name: 'Consistent Identification',                      level: 'AA', ver: '2.0' },
-  { sc: '3.3.3', name: 'Error Suggestion',                               level: 'AA', ver: '2.0' },
-  { sc: '3.3.4', name: 'Error Prevention (Legal, Financial, Data)',       level: 'AA', ver: '2.0' },
-  { sc: '3.3.8', name: 'Accessible Authentication (Minimum)',             level: 'AA', ver: '2.2' },
-  { sc: '4.1.3', name: 'Status Messages',                                level: 'AA', ver: '2.0' },
-];
+// The OpenACR schema names a WCAG 2.2 A/AA catalog. WCAG-EM may select
+// another configured A/AA target from the same canonical metadata.
+const WCAG_CATALOG = evaluationCriteria();
+
+function pageUrls(rule) {
+  return new Set([
+    ...(Array.isArray(rule.affectedPages) ? rule.affectedPages : []).map((entry) => entry?.url),
+    ...(Array.isArray(rule.examplePages) ? rule.examplePages : []),
+  ].filter((url) => typeof url === 'string' && url.length > 0));
+}
+
+function affectedCount(rules) {
+  const known = new Set(rules.flatMap((rule) => [...rule.urls]));
+  const pages = Math.max(known.size, ...rules.map((rule) => rule.pages));
+  // One rule's recorded count is exact even when its URL list is capped.
+  // Across multiple rules, the union is exact only with all complete lists.
+  const exact = rules.length === 1
+    ? known.size <= rules[0].pages
+    : rules.every((rule) => rule.urls.size === rule.pages);
+  return { pages, basis: exact ? 'exact' : 'lower_bound' };
+}
+
+function engineTested(summary, engine) {
+  const tested = summary[engine]?.pagesScanned;
+  return Number.isSafeInteger(tested) && tested >= 0 ? tested : null;
+}
 
 /**
- * Derive per-SC status from the week's summary.
- * Returns a Map: sc -> { level, name, ver, adherence, pagesAffected, totalTested, engines, examples }
+ * Derive per-criterion automated evidence without conflating the tested
+ * populations of independent engines or extrapolating to product adherence.
  */
-export function buildAcrData(summary) {
-  const pagesScanned = summary.pagesScanned ?? 0;
-  const axePages     = summary.axe?.pagesScanned ?? 0;
-  const alfaPages    = summary.alfa?.pagesScanned ?? 0;
-
-  // Collect failures per SC across both engines.
-  // scFailures: sc -> { pages: max pages affected across engines, engines: Set, examples: Set }
+export function buildAcrData(summary, conformance = {}) {
+  const pagesScanned = summary.pagesScanned ?? null;
+  const axePages = engineTested(summary, 'axe');
+  const alfaPages = engineTested(summary, 'alfa');
   const scFailures = new Map();
 
-  const addFailure = (sc, pages, engine, examplePages) => {
-    const e = scFailures.get(sc) ?? { pages: 0, engines: new Set(), examples: new Set() };
-    e.pages = Math.max(e.pages, pages);
-    e.engines.add(engine);
-    for (const u of (examplePages ?? []).slice(0, 3)) e.examples.add(u);
-    scFailures.set(sc, e);
-  };
-
-  for (const [ruleId, rule] of Object.entries(summary.axe?.rules ?? {})) {
-    const w = resolveWcag('axe-core', { tags: rule.tags ?? [], ruleId });
-    if (w?.sc) addFailure(w.sc, rule.pages, 'axe-core', rule.examplePages);
+  for (const [engine, label, tested] of [['axe', 'axe-core', axePages], ['alfa', 'Alfa', alfaPages]]) {
+    for (const [ruleId, rule] of Object.entries(summary[engine]?.rules ?? {})) {
+      const w = resolveWcag(engine === 'axe' ? 'axe-core' : 'alfa', { tags: rule.tags ?? [], ruleId });
+      if (!w?.sc || !Number.isSafeInteger(rule.pages) || rule.pages <= 0) continue;
+      const rules = scFailures.get(w.sc) ?? [];
+      rules.push({ pages: rule.pages, urls: pageUrls(rule), engine: label, tested });
+      scFailures.set(w.sc, rules);
+    }
   }
-  for (const [ruleId, rule] of Object.entries(summary.alfa?.rules ?? {})) {
-    const w = resolveWcag('alfa', { tags: rule.tags ?? [], ruleId });
-    if (w?.sc) addFailure(w.sc, rule.pages, 'Alfa', rule.examplePages);
-  }
-
-  // Automation cannot enumerate passes. A failure maps to an evidence term;
-  // everything else stays unknown until a human records an outcome.
 
   const scMap = new Map();
   const incomplete = [];
-  for (const entry of WCAG_CATALOG) {
-    const fail = scFailures.get(entry.sc);
-    let adherence, pagesAffected = 0, engines = [], examples = [];
-    let automatedNoFailure = false;
-
-    if (fail) {
-      pagesAffected = fail.pages;
-      engines = [...fail.engines];
-      examples = [...fail.examples];
-      const failRate = fail.pages / Math.max(axePages, alfaPages, 1);
-      // Failures on some tested pages and none on others are still only
-      // sample-scoped evidence, never a whole-product claim.
-      adherence = failRate < 0.05 ? 'partially-supports' : 'does-not-support';
-    } else {
-      // Automation cannot establish support. No failure is not a pass: leave
-      // the criterion unknown and name it in the incomplete-draft list.
-      adherence = 'not-evaluated';
-      automatedNoFailure = true;
-      incomplete.push(entry.sc);
-    }
-
-    scMap.set(entry.sc, { ...entry, adherence, pagesAffected, engines, examples, automatedNoFailure });
+  for (const entry of evaluationCriteria(conformance)) {
+    const rules = scFailures.get(entry.sc) ?? [];
+    const result = rules.length ? affectedCount(rules) : { pages: 0, basis: 'no_recorded_finding' };
+    const engines = [...new Set(rules.map((rule) => rule.engine))];
+    const engineEvidence = engines.map((engine) => {
+      const matched = rules.filter((rule) => rule.engine === engine);
+      const count = affectedCount(matched);
+      const tested = matched[0].tested;
+      return {
+        engine,
+        pages_affected: count.pages,
+        pages_affected_basis: count.basis,
+        // Missing or inconsistent denominator cannot support a fraction.
+        tested_pages: tested != null && tested >= count.pages ? tested : null,
+      };
+    });
+    const examples = [...new Set(rules.flatMap((rule) => [...rule.urls]))].slice(0, 3);
+    incomplete.push(entry.sc);
+    scMap.set(entry.sc, {
+      ...entry, adherence: 'not-evaluated',
+      pagesAffected: result.pages, pagesAffectedBasis: result.basis,
+      engines, engineEvidence, examples, automatedNoFailure: rules.length === 0,
+    });
   }
-
   return { scMap, pagesScanned, axePages, alfaPages, incomplete };
+}
+
+/** Shared plain-text evidence explanation for all evaluation exports. */
+export function criterionEvidenceNote(entry) {
+  if (!entry.pagesAffected) {
+    return 'No automated finding was recorded for this criterion. Criterion-level coverage is unknown; absence of a finding is not evidence of support. Manual evaluation required.';
+  }
+  const qualifier = entry.pagesAffectedBasis === 'lower_bound' ? 'at least ' : '';
+  const counts = entry.engineEvidence.map((evidence) => {
+    const prefix = evidence.pages_affected_basis === 'lower_bound' ? 'at least ' : '';
+    const n = evidence.pages_affected;
+    return evidence.tested_pages == null
+      ? `${evidence.engine}: ${prefix}${n} affected page(s); engine-tested denominator unavailable.`
+      : `${evidence.engine}: ${prefix}${n} of ${evidence.tested_pages} engine-tested page(s) affected.`;
+  });
+  return `Automated findings recorded on ${qualifier}${entry.pagesAffected} distinct page(s). ${counts.join(' ')} Automated findings require verification; engine-tested pages are not criterion-level coverage or a conformance determination.`;
 }
 
 /** YAML serialization — minimal hand-rolled YAML to avoid a dependency. */
@@ -175,7 +138,7 @@ function yamlStr(s) {
  */
 export function buildAcrYaml(target, summary, week, acrData) {
   const { scMap, pagesScanned, axePages, alfaPages } = acrData;
-  const reportDate = new Date().toISOString().slice(0, 10);
+  const reportDate = summary.generatedAt ? String(summary.generatedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
   const weekLabel = week ?? summary.week;
 
   const incomplete = acrData.incomplete ?? [];
@@ -194,7 +157,7 @@ catalog: 2.5-edition-wcag-2.2-en
 notes: ${yamlStr(
   `INCOMPLETE DRAFT — A/AA criteria without a manual outcome: ${incomplete.join(', ') || 'none'}. ` +
   `This is automated evidence only, not an Accessibility Conformance Report and not a conformance claim. ` +
-  `It covers ${pagesScanned} scanned pages; axe-core ran on ${axePages} pages and Siteimprove Alfa on ${alfaPages} pages. ` +
+  `It covers ${pagesScanned ?? "not recorded"} scanned pages; axe-core ran on ${axePages ?? "not recorded"} pages and Siteimprove Alfa on ${alfaPages ?? "not recorded"} pages. ` +
   `No accountable author or reviewer has signed this document. Manual AT testing, keyboard testing and user research have not been performed. ` +
   `A criterion marked not-evaluated may still have no automated failure; absence of a detected failure is not evidence of support.`
 )}
@@ -216,15 +179,8 @@ repository: ${repoUrl()}
     entries.map((e) => {
       const d = scMap.get(e.sc);
       if (!d) return '';
-      let notes = '';
-      if (d.pagesAffected > 0) {
-        notes = `Automated scan found failures on ${d.pagesAffected} of ${Math.max(axePages, alfaPages)} tested pages (engines: ${d.engines.join(', ')}).`;
-        if (d.examples.length > 0) notes += ` Example: ${d.examples[0]}`;
-      } else if (d.automatedNoFailure) {
-        notes = `Automated scan detected no failure on ${Math.max(axePages, alfaPages)} tested pages this week, but absence of a detected failure is not evidence that the criterion is met. Manual testing required.`;
-      } else {
-        notes = 'Not evaluated by automated engines this week. Manual testing required.';
-      }
+      let notes = criterionEvidenceNote(d);
+      if (d.examples.length > 0) notes += ` Example: ${d.examples[0]}`;
       return `      - num: "${e.sc}"
         components:
           - name: web
@@ -233,13 +189,13 @@ repository: ${repoUrl()}
               notes: ${yamlStr(notes)}
           - name: electronic-docs
             adherence:
-              level: not-applicable
+              level: not-evaluated
           - name: software
             adherence:
-              level: not-applicable
+              level: not-evaluated
           - name: authoring-tool
             adherence:
-              level: not-applicable`;
+              level: not-evaluated`;
     }).filter(Boolean).join('\n');
 
   return `${header}
@@ -285,22 +241,14 @@ export function renderAcrHtml(target, summary, week, acrData) {
   const reportDate = summary.generatedAt ? String(summary.generatedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
   const weekLabel = week ?? summary.week;
   const domain = escHtml(target.domain);
-  const tested = summary.pagesAudited ?? Math.max(axePages, alfaPages);
   const renderRow = (e) => {
     const d = scMap.get(e.sc);
     if (!d) return '';
     const slug = scUnderstandingSlug(e.name);
     const scLink = `https://www.w3.org/WAI/WCAG22/Understanding/${slug}/`;
     const label = ADHERENCE_LABEL[d.adherence] ?? d.adherence;
-    let notes;
-    if (d.pagesAffected > 0) {
-      notes = `Automated scan found failures on ${d.pagesAffected} of ${tested} tested pages (engines: ${escHtml(d.engines.join(', '))}).`;
-      if (d.examples.length > 0) notes += ` Example: <a href="${escHtml(d.examples[0])}">${escHtml(d.examples[0])}</a>`;
-    } else if (d.automatedNoFailure) {
-      notes = `Automated scan detected no failure on ${tested} tested pages this week, but absence of a detected failure is not evidence that the criterion is met. Manual testing required.`;
-    } else {
-      notes = 'Not evaluated by automated engines this week. Manual testing required.';
-    }
+    let notes = escHtml(criterionEvidenceNote(d));
+    if (d.examples.length > 0) notes += ` Example: <a href="${escHtml(d.examples[0])}">${escHtml(d.examples[0])}</a>`;
     return `    <tr>
       <td class="sc-num"><a href="${escHtml(scLink)}">${escHtml(e.sc)}</a> ${escHtml(e.name)}</td>
       <td><span class="adherence ${escHtml(d.adherence)}">${escHtml(label)}</span></td>
@@ -357,8 +305,8 @@ ${rows}
 Automated evidence only. No manual assistive-technology testing, keyboard testing or user research was performed. Do not use this document to claim conformance or award a contract.
 </div>
 <p>Week: <strong>${escHtml(weekLabel)}</strong> &nbsp;&middot;&nbsp; Report date: <strong>${escHtml(reportDate)}</strong></p>
-<p>${escHtml(String(pagesScanned))} pages scanned; axe-core ran on ${escHtml(String(axePages))} pages, Siteimprove Alfa on ${escHtml(String(alfaPages))} pages.</p>
-<p class="note"><strong>INCOMPLETE DRAFT.</strong> ${escHtml(String(incomplete.length))} Level A/AA criteria have no manual conformance outcome and are marked <strong>Not Evaluated</strong>: ${escHtml(incomplete.join(', ') || 'none')}. A criterion with no automated failure is still not evaluated: absence of a detected failure is not evidence of support. Complete a WCAG-EM or equivalent manual evaluation before publishing an ACR.</p>
+<p>${escHtml(String(pagesScanned ?? "not recorded"))} pages scanned; axe-core ran on ${escHtml(String(axePages ?? "not recorded"))} pages, Siteimprove Alfa on ${escHtml(String(alfaPages ?? "not recorded"))} pages.</p>
+<p class="note"><strong>INCOMPLETE DRAFT.</strong> ${escHtml(String(incomplete.length))} Level A/AA criteria have no manual conformance outcome and are marked <strong>Not Evaluated</strong>: ${escHtml(incomplete.join(', ') || 'none')}. Every conformance outcome requires human evaluation, including criteria with automated findings. Absence of a detected finding is not evidence of support. Complete a WCAG-EM or equivalent manual evaluation before publishing an ACR.</p>
 
 ${renderTable(levelA,  'Level A Success Criteria')}
 

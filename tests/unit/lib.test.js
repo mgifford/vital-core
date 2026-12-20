@@ -1324,14 +1324,14 @@ test('prioritizeAccessibilityBugs: VITAL default view — Critical/Serious alway
   assert.equal(view.bugs.find((b) => b.instance_id === 'e').default_visible, false, 'Minor WCAG A <10 pages hidden by default');
 });
 
-test('buildAcrData: does-not-support when failures span ≥5% of pages', () => {
+test('buildAcrData: high-frequency findings remain unverified', () => {
   const summary = {
     week: '2026-W25',
     pagesScanned: 100,
     axe: {
       pagesScanned: 100,
       rules: {
-        // color-contrast → 1.4.3, 10/100 = 10% → does-not-support
+        // color-contrast → 1.4.3, 10/100 = 10% → evidence only
         'color-contrast': { pages: 10, tags: ['wcag2aa', 'wcag143'], examplePages: ['https://x/a'] },
       },
     },
@@ -1340,35 +1340,30 @@ test('buildAcrData: does-not-support when failures span ≥5% of pages', () => {
   const { scMap } = buildAcrData(summary);
   const sc143 = scMap.get('1.4.3');
   assert.ok(sc143, '1.4.3 entry present');
-  assert.equal(sc143.adherence, 'does-not-support', '10% failure rate → does-not-support');
+  assert.equal(sc143.adherence, 'not-evaluated');
   assert.equal(sc143.pagesAffected, 10);
   assert.ok(sc143.engines.includes('axe-core'));
 });
 
-test('buildAcrData: partially-supports when failures span <5% of pages', () => {
+test('buildAcrData: low-frequency findings remain unverified', () => {
   const summary = {
     week: '2026-W25',
     pagesScanned: 100,
     axe: {
       pagesScanned: 100,
       rules: {
-        // color-contrast → 1.4.3, 4/100 = 4% → partially-supports
+        // color-contrast → 1.4.3, 4/100 = 4% → evidence only
         'color-contrast': { pages: 4, tags: ['wcag2aa', 'wcag143'], examplePages: [] },
       },
     },
     alfa: { pagesScanned: 0, rules: {} },
   };
   const { scMap } = buildAcrData(summary);
-  assert.equal(scMap.get('1.4.3').adherence, 'partially-supports');
+  assert.equal(scMap.get('1.4.3').adherence, 'not-evaluated');
+  assert.equal(scMap.get('1.4.3').pagesAffected, 4);
 });
 
-test('buildAcrData: zero-page failure is partially-supports, not supports', () => {
-  // A rule with pages=0 still enters scFailures (pages: max(0,0)=0).
-  // fail.pages/axePages = 0/50 = 0% < 5% → partially-supports, not supports.
-  // "supports" requires the SC to be in testedSCs but absent from scFailures,
-  // which can only happen via Alfa's resolveWcag path when resolveWcag returns
-  // an SC that was not reported at all in axe rules. This is an edge case of
-  // the current conservative implementation.
+test('buildAcrData: zero-page rule does not establish a finding or support', () => {
   const summary = {
     week: '2026-W25',
     pagesScanned: 50,
@@ -1383,8 +1378,8 @@ test('buildAcrData: zero-page failure is partially-supports, not supports', () =
   const { scMap } = buildAcrData(summary);
   const sc111 = scMap.get('1.1.1');
   assert.ok(sc111, '1.1.1 entry present');
-  // pages=0 → fail rate 0% < 5% → partially-supports (not "supports")
-  assert.equal(sc111.adherence, 'partially-supports', 'zero-page failure is partially-supports');
+  assert.equal(sc111.adherence, 'not-evaluated');
+  assert.equal(sc111.pagesAffectedBasis, 'no_recorded_finding');
   assert.equal(sc111.pagesAffected, 0);
 });
 
@@ -1409,7 +1404,7 @@ test('buildAcrData: 4.1.1 is not part of the WCAG 2.2 A/AA catalog', () => {
     alfa: { pagesScanned: 0, rules: {} },
   };
   const { scMap } = buildAcrData(summary);
-  assert.equal(scMap.has('4.1.1'), false, 'Parsing was removed in WCAG 2.1 and is not a WCAG 2.2 criterion');
+  assert.equal(scMap.has('4.1.1'), false, 'Parsing was made obsolete in WCAG 2.2 and is not a WCAG 2.2 criterion');
   for (const sc of ['1.3.2', '3.1.1', '3.2.2', '3.2.6', '3.3.7']) {
     assert.ok(scMap.has(sc), `${sc} remains in the WCAG 2.2 A/AA catalog`);
   }
@@ -1429,10 +1424,7 @@ test('buildAcrData: not-evaluated for SCs no engine covers', () => {
   assert.equal(sc125.adherence, 'not-evaluated');
 });
 
-test('buildAcrData: Alfa-only scan with >5% failure rate → does-not-support', () => {
-  // Regression guard: when axePages=0, failRate must still use alfaPages as
-  // denominator so high-page-count Alfa failures are not misclassified as
-  // partially-supports.
+test('buildAcrData: Alfa-only evidence uses Alfa denominator', () => {
   const summary = {
     week: '2026-W25',
     pagesScanned: 100,
@@ -1440,7 +1432,7 @@ test('buildAcrData: Alfa-only scan with >5% failure rate → does-not-support', 
     alfa: {
       pagesScanned: 100,
       rules: {
-        // sia-r12 → 4.1.2; 10/100 = 10% → should be does-not-support
+        // sia-r12 → 4.1.2; 10/100 = 10% → evidence only
         'sia-r12': { pages: 10, tags: [], examplePages: ['https://x/a'] },
       },
     },
@@ -1448,7 +1440,8 @@ test('buildAcrData: Alfa-only scan with >5% failure rate → does-not-support', 
   const { scMap } = buildAcrData(summary);
   const sc412 = scMap.get('4.1.2');
   assert.ok(sc412, '4.1.2 entry present');
-  assert.equal(sc412.adherence, 'does-not-support', 'Alfa-only 10% failure rate → does-not-support');
+  assert.equal(sc412.adherence, 'not-evaluated');
+  assert.equal(sc412.engineEvidence[0].tested_pages, 100);
   assert.ok(sc412.engines.includes('Alfa'));
 });
 
@@ -1480,7 +1473,7 @@ test('buildAcrYaml: valid YAML shape with required OpenACR fields', () => {
   assert.match(parsed.notes, /^INCOMPLETE DRAFT/, 'incomplete marker is the first note');
   const criteria = [...parsed.chapters.success_criteria_level_a.criteria, ...parsed.chapters.success_criteria_level_aa.criteria];
   assert.ok(criteria.length > 20, 'criteria tables are populated');
-  assert.ok(criteria.every((criterion) => criterion.components[0].adherence.level !== 'supports'), 'no supports claims');
+  assert.ok(criteria.every((criterion) => criterion.components.every((component) => component.adherence.level === 'not-evaluated')), 'no unreviewed conformance claims');
   assert.ok(criteria.some((criterion) => criterion.components[0].adherence.level === 'not-evaluated'));
 });
 
@@ -1512,7 +1505,7 @@ test('renderAcrHtml: produces self-contained HTML with WCAG table structure', ()
   assert.ok(!html.includes('uswds') && !html.includes('cdn.'), 'no design system or CDN dependency');
 });
 
-test('renderAcrHtml: does-not-support class appears for high failure rate', () => {
+test('renderAcrHtml: high-frequency evidence is not a conformance claim', () => {
   const summary = {
     week: '2026-W25',
     pagesScanned: 50,
@@ -1523,10 +1516,12 @@ test('renderAcrHtml: does-not-support class appears for high failure rate', () =
   };
   const acrData = buildAcrData(summary);
   const html = renderAcrHtml({ domain: 'example.gov' }, summary, '2026-W25', acrData);
-  assert.match(html, /class="adherence does-not-support"/, 'does-not-support class present for 80% failure rate');
+  assert.match(html, /class="adherence not-evaluated"/);
+  assert.doesNotMatch(html, /class="adherence does-not-support"/);
+  assert.match(html, /axe-core: 40 of 50 engine-tested page/);
 });
 
-test('renderAcrHtml: uses summary generatedAt and pagesAudited when present', () => {
+test('renderAcrHtml: uses summary generatedAt and engine-specific denominator', () => {
   const summary = {
     week: '2026-W25',
     generatedAt: '2026-06-18T12:34:56.000Z',
@@ -1540,7 +1535,7 @@ test('renderAcrHtml: uses summary generatedAt and pagesAudited when present', ()
   const acrData = buildAcrData(summary);
   const html = renderAcrHtml({ domain: 'example.gov' }, summary, '2026-W25', acrData);
   assert.match(html, /Report date: <strong>2026-06-18<\/strong>/, 'uses deterministic generatedAt date');
-  assert.match(html, /Automated scan found failures on 3 of 12 tested pages/, 'uses unique audited page count');
+  assert.match(html, /axe-core: 3 of 8 engine-tested page/, 'uses axe-tested count, not total audited count');
 });
 
 test('writeLighthouseCsv: keeps legacy pwa column with blank values', () => {
