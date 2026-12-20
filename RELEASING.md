@@ -4,26 +4,39 @@ VITAL Scans uses **Semantic Versioning** and publishes stable releases as
 GitHub Releases with `vX.Y.Z` tags. Every release has a generated entry in
 [CHANGELOG.md](CHANGELOG.md) and a matching set of release notes.
 
-## Automatic monthly release
+## Settling release gate
 
-[`.github/workflows/release.yml`](.github/workflows/release.yml) runs at 15:23
-UTC on the first day of each month. If `main` has commits since the latest
-stable release, it:
+A calendar date is only a prompt to check whether a release is warranted.
+[`.github/workflows/release.yml`](.github/workflows/release.yml) checks daily at
+11:23 UTC and releases only when `main` has settled:
 
-1. Collects the merged pull requests since that release.
-2. Resolves the semantic-version bump from the changed pull requests.
-3. Updates `package.json`, `package-lock.json` and `CHANGELOG.md`.
-4. Pushes a `chore(release): vX.Y.Z` commit to `main` and publishes the GitHub
-   Release for that commit.
+- there are commits since the latest stable release;
+- the latest commit to `main` is at least **48 hours** old for a minor/major
+  feature release, or **168 hours** (7 days) old for a patch release; and
+- the `tests` workflow for that exact `main` commit completed successfully.
 
-If there have been no changes since the previous release, the workflow exits
-without creating a release.
+If development continues, the quiet-hours clock resets, so a busy start or end
+of a month does not force a mid-stream tag. When work pauses, the next daily
+check considers the accumulated changes as one release. If nothing has changed
+since the previous release, the workflow exits without releasing.
 
-## Shipping a feature without waiting
+Once the gate passes, the workflow collects the merged pull requests since the
+last release, resolves the semantic-version bump, updates `package.json`,
+`package-lock.json` and `CHANGELOG.md`, pushes a
+`chore(release): vX.Y.Z` commit to `main`, and publishes the GitHub Release for
+that commit.
+
+The gate is a stability proxy, not a claim that a release is defect-free. The
+test workflow is the regression check; manual accessibility review is still a
+separate activity.
+
+## Shipping without waiting for the quiet period
 
 Run **Actions → release → Run workflow** and choose `bump: auto`, `minor`,
-`patch` or `major`. Set `dry_run` to true to preview the release notes and
-version without changing files or publishing.
+`patch` or `major`. Set `dry_run` to preview the release notes and version
+without changing files or publishing. Set `force` when a deliberate release is
+wanted after the tests for this commit pass but before the quiet period: it
+skips only the quiet wait, never the test requirement.
 
 The same plan can be previewed locally with a token that can read the
 repository's releases and pull requests:
@@ -48,7 +61,7 @@ With the default `auto` bump:
 The `enhancement`, `bug`, `documentation`, `dependencies`, and `maintenance`
 labels are also used to group the generated notes. Branch names still work
 when nobody has applied a label. `feat/…` feature branches are therefore the
-simplest way to make sure the next monthly release is a minor release.
+simplest way to make sure the next release is a minor release.
 
 The first tagged release, `v0.1.0`, was seeded on 2026-12-20. The release
 script refuses to run if `package.json` does not match the latest stable

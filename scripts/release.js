@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// Cuts a stable GitHub release from merged pull requests since the last one.
-// Scheduled monthly by release.yml, and runnable on demand:
+// Cuts a stable GitHub release from merged pull requests since the last one,
+// only after main has been quiet long enough and the tests for its exact HEAD
+// have passed. Run daily by release.yml and on demand:
 //
 //   node scripts/release.js --bump auto
 //   node scripts/release.js --bump minor --dry-run
+//   node scripts/release.js --bump minor --force   # skip only the quiet wait
 //
 // Needs the gh CLI with a token that can read pull requests and write
 // releases, plus git credentials that can push the version commit to main.
@@ -11,7 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildReleaseNotes, nextVersion, resolveBump, updateChangelog } from '../src/lib/release-plan.js';
+import { buildReleaseNotes, evaluateReleaseGate, nextVersion, resolveBump, updateChangelog } from '../src/lib/release-plan.js';
 
 const args = process.argv.slice(2);
 
@@ -76,8 +78,40 @@ function commitsSince(tag) {
   }
 }
 
+function latestMainTests(repo, headSha) {
+  const raw = run('gh', [
+    'run', 'list',
+    '--repo', repo,
+    '--workflow', 'tests.yml',
+    '--branch', 'main',
+    '--limit', '20',
+    '--json', 'headSha,status,conclusion,url,createdAt',
+  ]);
+  return JSON.parse(raw)
+    .filter((run) => run.headSha === headSha)
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] ?? null;
+}
+
+function gateMessage(gate, bump) {
+  switch (gate.reason) {
+    case 'soak':
+      return `latest commit to main is ${gate.quiet_hours == null ? 'undated' : `${Math.round(gate.quiet_hours)}h old`}; a ${bump === 'patch' ? 'patch' : 'feature/major'} release needs ${gate.required_hours}h without new commits`;
+    case 'tests_missing':
+      return 'no tests workflow run exists for this exact main commit';
+    case 'tests_stale':
+      return 'the available tests run is for a different commit';
+    case 'tests_pending':
+      return `the tests workflow is still running${gate.test_url ? ` (${gate.test_url})` : ''}`;
+    case 'tests_failed':
+      return `the tests workflow did not pass for this commit${gate.test_url ? ` (${gate.test_url})` : ''}`;
+    default:
+      return gate.reason ?? 'unknown release gate state';
+  }
+}
+
 function main() {
   const dryRun = args.includes('--dry-run') || process.env.RELEASE_DRY_RUN === 'true';
+  const force = args.includes('--force') || process.env.RELEASE_FORCE === 'true';
   const requested = argValue('--bump') ?? process.env.RELEASE_BUMP ?? 'auto';
   const repo = process.env.GITHUB_REPOSITORY
     ?? run('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']);
@@ -117,6 +151,26 @@ function main() {
     previousTag: latest.tag_name,
     tag,
   });
+
+  const headSha = git(['rev-parse', 'HEAD']);
+  const lastCommitAt = git(['log', '-1', '--format=%cI']);
+  const gate = evaluateReleaseGate({
+    now: new Date(),
+    lastCommitAt,
+    bump,
+    headSha,
+    testRun: latestMainTests(repo, headSha),
+    force,
+  });
+  if (!gate.ready) {
+    console.log(`Release gate: not ready — ${gateMessage(gate, bump)}.`);
+    if (dryRun) {
+      console.log(`Would release ${tag} (${bump}) once the gate passes.`);
+      console.log(notes);
+      console.log('Dry run: no files changed, no commit, no release created.');
+    }
+    return;
+  }
 
   console.log(`Release plan: ${latest.tag_name} → ${tag} (${bump}); ${pullRequests.length} merged PR(s), ${pendingCommits} commit(s) since ${latest.tag_name}.`);
   console.log(notes);
