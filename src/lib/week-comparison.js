@@ -36,8 +36,12 @@ function byPage(records) {
 }
 
 function resultFor(record, engine) {
-  const result = record?.[ACCESSIBILITY_ENGINES[engine].recordKey];
-  return result && result.skipped !== true ? result : null;
+  const spec = ACCESSIBILITY_ENGINES[engine];
+  const result = record?.[spec.recordKey];
+  const count = result?.[spec.countKey];
+  const rules = result?.[spec.rulesKey];
+  return result && result.skipped !== true && Number.isSafeInteger(count) && count >= 0 &&
+    rules && typeof rules === 'object' && !Array.isArray(rules) ? result : null;
 }
 
 function median(values) {
@@ -107,8 +111,8 @@ function engineComparison(engine, previousRecords, currentRecords, { previousWee
   let ruleChanges = null;
 
   if (comparable) {
-    const beforeCounts = matched.map(({ before }) => Number(before[spec.countKey]) || 0);
-    const afterCounts = matched.map(({ after }) => Number(after[spec.countKey]) || 0);
+    const beforeCounts = matched.map(({ before }) => before[spec.countKey]);
+    const afterCounts = matched.map(({ after }) => after[spec.countKey]);
     metrics = {
       median_findings: metric(median(beforeCounts), median(afterCounts)),
       pages_with_findings: metric(beforeCounts.filter((n) => n > 0).length, afterCounts.filter((n) => n > 0).length),
@@ -182,9 +186,10 @@ function coverageSnapshot(summary, records) {
       for (const record of records) {
         const result = record?.[recordKey];
         if (!result) continue;
-        if (result.skipped === true) {
+        const invalid = Object.hasOwn(ACCESSIBILITY_ENGINES, engine) && !resultFor(record, engine);
+        if (result.skipped === true || invalid) {
           skipped++;
-          const reason = result.skippedReason ?? 'unspecified';
+          const reason = result.skipped === true ? (result.skippedReason ?? 'unspecified') : 'invalid_evidence';
           snapshot.skip_reasons[engine] ??= {};
           snapshot.skip_reasons[engine][reason] = (snapshot.skip_reasons[engine][reason] ?? 0) + 1;
         } else {
@@ -271,7 +276,9 @@ export function scanFreshness(summary, { week, reportingWeek } = {}) {
   const attempted = summary.pagesAttempted ?? access?.attempted ?? null;
   const succeeded = summary.pagesSucceeded ?? null;
   if (Number.isFinite(attempted) && Number.isFinite(succeeded) && succeeded < attempted) reasons.push('failed_attempts');
-  if ((summary.alfa?.skippedPages ?? 0) > 0) reasons.push('engine_skipped');
+  if ((summary.alfa?.skippedPages ?? 0) > 0 ||
+      Object.values(summary.comparison?.coverage?.current?.skip_reasons ?? {})
+        .some((reasons) => reasons.invalid_evidence > 0)) reasons.push('engine_skipped');
 
   return { state: reasons.length ? 'partial' : 'current', reasons };
 }

@@ -528,7 +528,7 @@ function delta(n, { goodWhenDown = true, unit = '' } = {}) {
 }
 
 function sparkline(values, width = 220, height = 36) {
-  if (values.length < 2) return '';
+  if (values.length < 2 || values.some((value) => !Number.isFinite(value))) return '';
   const max = Math.max(...values, 1);
   const min = Math.min(...values, 0);
   const span = max - min || 1;
@@ -4253,11 +4253,8 @@ export function renderArchivePage(target, series, latestWeek, archiveIndex = nul
     missing: t('No archive'),
   };
   const rows = ordered
-    .map((s, i) => {
-      const newer = ordered[i - 1]; // the week after this one (for delta)
+    .map((s) => {
       const sc = scoreFor(s);
-      const med = s.axe.medianViolations ?? 0;
-      const d = newer ? med - (newer.axe.medianViolations ?? 0) : null;
       const archive = archiveByWeek.get(s.week);
       const state = archive?.state ?? 'missing';
       const stateLabel = STATE_LABELS[state] ?? STATE_LABELS.missing;
@@ -4265,7 +4262,7 @@ export function renderArchivePage(target, series, latestWeek, archiveIndex = nul
   <th scope="row"><a href="../${esc(s.week)}/index.html">${esc(s.week)}</a></th>
   <td class="num">${fmtA11yGrade(sc, scoreFormat)}</td>
   <td class="num">${s.pagesAudited ?? s.pagesScanned}</td>
-  <td class="num">${fmtMedian(s.axe.medianViolations)}${d != null && d !== 0 ? ` ${delta(d)}` : ''}</td>
+  <td class="num">${fmtMedian(s.axe.medianViolations)}</td>
   <td class="num">${fmtMedian(s.alfa.medianFailures)}</td>
   <td>${stateLabel} <a href="../${esc(s.week)}/evidence.html">${t('Evidence details')}</a></td>
 </tr>`;
@@ -4362,8 +4359,6 @@ function historyComparison(series) {
     return tot ? Math.round((checks.reduce((a, c) => a + c.pass, 0) / tot) * 100) : null;
   };
   const METRICS = [
-    { label: 'Automated accessibility health (axe)', pick: (s) => scoreFor(s)?.score ?? null, goodWhenDown: false },
-    { label: 'Median axe violations / page', pick: (s) => s.axe?.medianViolations ?? null, goodWhenDown: true },
     { label: 'Median page weight (KB)', pick: (s) => (s.sustainability ? Math.round(s.sustainability.medianBytes / 1024) : null), goodWhenDown: true, unit: ' KB' },
     { label: 'Reading ease (Flesch)', pick: (s) => s.plainLanguage?.medianReadingEase ?? null, goodWhenDown: false },
     { label: 'Standards checks passing (%)', pick: (s) => (s.standards?.checks?.length ? passRate(s.standards.checks) : null), goodWhenDown: false, unit: '%' },
@@ -4412,7 +4407,7 @@ ${heading('h-history-compare', t('How the latest week compares'), 2)}
 export function renderHistoryPage(target, series, week) {
   const weeks = series.length;
   const firstWeek = series[0]?.week;
-  const traj = trajectory(series, 4);
+  const traj = trajectory(series);
 
   // Charts render empty ('') with fewer than two weeks or no data; fall back
   // to a per-section empty state so the section headings stay stable.
@@ -4458,12 +4453,13 @@ export function renderHistoryPage(target, series, week) {
 ${subnav('history')}
 <p class="meta">${t('How this site has changed over time. The <a href="index.html">weekly overview</a> answers "what should I fix now?"; this page answers "how are we trending?"')}</p>
 ${weeks > 1
-    ? `<p class="meta">${t('Tracking since <strong>@from</strong> — <strong>@n</strong> weeks recorded.', { '@from': esc(firstWeek), '@n': nf(weeks) })}${traj ? ` ${t('Automated accessibility health (axe) is')} <strong class="traj traj-${esc(traj.direction)}">${esc(t(traj.direction))}</strong> ${t('(@delta pts since @week).', { '@delta': (traj.delta >= 0 ? '+' : '') + traj.delta, '@week': esc(traj.fromWeek) })}` : ''} ${t('Download the full trend series:')} <a href="../../../data/${esc(target.key)}/trends.csv">${t('CSV')}</a> · <a href="../../../data/${esc(target.key)}/weekly.json">${t('JSON')}</a>.</p>`
+    ? `<p class="meta">${t('Tracking since <strong>@from</strong> — <strong>@n</strong> weeks recorded.', { '@from': esc(firstWeek), '@n': nf(weeks) })}${traj ? ` ${t('Matched-page axe score is')} <strong class="traj traj-${esc(traj.direction)}">${esc(t(traj.direction))}</strong> ${t('(@delta pts since @week; @n matched pages).', { '@delta': (traj.delta >= 0 ? '+' : '') + traj.delta, '@week': esc(traj.fromWeek), '@n': nf(traj.matchedPages) })}` : ''} ${t('Download the full trend series:')} <a href="../../../data/${esc(target.key)}/trends.csv">${t('CSV')}</a> · <a href="../../../data/${esc(target.key)}/weekly.json">${t('JSON')}</a>.</p>`
     : `<p class="note">${t('Only one week has been scanned so far. Trend charts appear here once there are at least two weeks to compare — check back after the next scan.')}</p>`}
 ${weeks > 1 ? historyComparison(series) : ''}
 <section aria-labelledby="h-history-a11y">
 ${heading('h-history-a11y', t('Accessible? — severity over time'))}
 ${severityChart}
+<p class="note">${t('Historical charts show sampled findings, not matched-page changes. See the weekly overview for comparable accessibility evidence.')}</p>
 </section>
 <section aria-labelledby="h-history-fast">
 ${heading('h-history-fast', t('Fast? — Lighthouse over time'))}
@@ -4634,8 +4630,8 @@ ${changeDetails}
 export function renderDomainReport(target, summary, prev, diff, series, bugs = [], csvLinks = { byRule: {}, bugsAll: null }, invSummary = null, progress = { new: [], fixed: [], regressed: [] }) {
   const score = scoreFor(summary);
   const scoreFormat = target.display?.score_format ?? 'percent';
-  const traj = trajectory(series, 4);
-  const trendViol = series.map((s) => s.axe.medianViolations ?? 0);
+  const traj = trajectory(series);
+  const trendViol = series.map((s) => scoreFor(s)?.medianIssues ?? null);
   const csvLink = (href, text) => (href ? ` <a href="${esc(href)}" class="csv-link">${t(text)}</a>` : '');
   const prog = progress ?? { new: [], fixed: [], regressed: [] };
   const lanes = policyLaneCounts(bugs);
@@ -4684,10 +4680,11 @@ ${t('Machine-readable API:')} <a href="../../../api/v1/${esc(target.key)}/snapsh
 ${score && scoreFormat !== 'none' ? `<aside class="scorecard" aria-label="Automated accessibility health (axe) scorecard">
   <span class="score-label">${t('Automated accessibility health (axe)')}</span>
   ${scoreFormat !== 'percent' ? `<span class="grade grade-${esc(score.grade)}">${esc(score.grade)}</span>` : ''}
-  ${scoreFormat !== 'letter' ? `<span class="score">${score.score}<span class="score-max">/100</span> <span class="band">${esc(score.band)}</span></span>` : ''}
-  <span class="score-detail">${t('The typical page has @n axe violation(s).', { '@n': score.medianIssues })}
-  ${traj ? `<strong class="traj traj-${esc(traj.direction)}">${esc(t(traj.direction))}</strong> ${t('(@delta pts since @week).', { '@delta': (traj.delta >= 0 ? '+' : '') + traj.delta, '@week': esc(traj.fromWeek) })}` : ''}</span>
-  <span class="score-caveat">${t('Automated indicator, not a WCAG conformance score. 0–100; higher is better. It maps the median axe violation count per audited page to a benchmark curve; Alfa is sampled and reported separately. Manual testing is incomplete, so a high value is not proof of conformance.')}</span>
+  ${scoreFormat !== 'letter' ? `<span class="score">${score.score}<span class="score-max">/100</span></span>` : ''}
+  <span class="score-detail">${t('The typical axe-tested page has @n axe violation(s).', { '@n': score.medianIssues })}
+  ${t('@n of @total axe-tested pages had violations.', { '@n': nf(summary.axe.pagesWithViolations), '@total': nf(summary.axe.pagesScanned) })}
+  ${traj ? `${t('Matched-page axe score:')} <strong class="traj traj-${esc(traj.direction)}">${esc(t(traj.direction))}</strong> ${t('(@delta pts since @week; @n matched pages).', { '@delta': (traj.delta >= 0 ? '+' : '') + traj.delta, '@week': esc(traj.fromWeek), '@n': nf(traj.matchedPages) })}` : ''}</span>
+  <span class="score-caveat">${t('Automated indicator, not a WCAG conformance score. 0–100; higher is better. It maps the median violation count on axe-tested pages to a benchmark curve; Alfa is reported separately. Manual testing is incomplete, so a high value is not proof of conformance.')}</span>
   ${(() => {
     const cov = summarizeCoverage(summary, prev, invSummary);
     if (!cov) return '';
@@ -4701,7 +4698,7 @@ ${score && scoreFormat !== 'none' ? `<aside class="scorecard" aria-label="Automa
     })}</span>`;
   })()}
 </aside>
-<p class="note score-scope-note" id="score-scope-note" hidden>${t('You have URL exclusions active. They filter the findings on the Accessibility page; this whole-site score still reflects every scanned page.')}</p>` : ''}
+<p class="note score-scope-note" id="score-scope-note" hidden>${t('You have URL exclusions active. They filter the findings on the Accessibility page; the score still reflects all axe-tested pages in the sample.')}</p>` : scoreFormat !== 'none' ? `<p class="note">${t('Automated accessibility health (axe): unavailable because completed axe evidence is missing or incomplete.')}</p>` : ''}
 
 ${coverageSummarySection(summary, prev, invSummary)}
 ${comparabilitySection(summary, prev)}
@@ -5176,21 +5173,20 @@ export function renderIndex(dashboard, { branding = {}, unscanned = [] } = {}) {
     ...unscanned.map(({ target, access }) => ({ domain: target.domain, userAgent: target.user_agent, access })),
   ]);
 
-  // Leaderboard: rank domains best->worst by score (computed over the
-  // trailing-7-day window so it's a fair, like-for-like benchmark), with
-  // trajectory. Links still point at the latest ISO-week report.
-  const medAxe = (s) => s.axe.medianViolations ?? 0;
+  // Rank snapshot scores from the trailing-7-day window; matched-page change
+  // is a separate comparison between the latest two stored ISO weeks.
+  const medAxe = (s) => scoreFor(s)?.medianIssues ?? null;
   const ranked = active
     .map((d) => {
       const win = d.windowSummary ?? d.series[d.series.length - 1];
-      return { ...d, latest: d.series[d.series.length - 1], win, score: scoreFor(win), traj: trajectory(d.series, 4) };
+      return { ...d, latest: d.series[d.series.length - 1], win, score: scoreFor(win), traj: trajectory(d.series) };
     })
     .sort((a, b) => (b.score?.score ?? -1) - (a.score?.score ?? -1));
 
   const arrow = (tr) => {
-    if (!tr) return `<span class="traj traj-stable">${t('— new')}</span>`;
+    if (!tr) return esc(t('Not comparable'));
     const sym = tr.direction === 'improving' ? '▲' : tr.direction === 'worsening' ? '▼' : '▬';
-    return `<span class="traj traj-${esc(tr.direction)}">${sym} ${esc(t(tr.direction))} ${tr.delta >= 0 ? '+' : ''}${tr.delta}</span>`;
+    return `<span class="traj traj-${esc(tr.direction)}">${sym} ${esc(t(tr.direction))} ${tr.delta >= 0 ? '+' : ''}${tr.delta}</span> <span class="bug-meta">${t('Compared with @week (@n matched pages)', { '@week': esc(tr.fromWeek), '@n': nf(tr.matchedPages) })}</span>`;
   };
   const rows = ranked
     .map((d) => {
@@ -5204,7 +5200,7 @@ export function renderIndex(dashboard, { branding = {}, unscanned = [] } = {}) {
   <td class="num">${win.pagesAudited ?? win.pagesScanned}</td>
   <td class="num">${fmtMedian(win.axe.medianViolations)}</td>
   <td class="num">${fmtMedian(win.alfa.medianFailures)}</td>
-  <td>${sparkline(trend)}<span class="visually-hidden">Median axe violations per page over ${series.length} weeks: ${trend.join(', ')}.</span></td>
+  <td>${sparkline(trend)}<span class="visually-hidden">Median axe violations per page over ${series.length} weeks: ${trend.map((value) => value ?? 'n/a').join(', ')}.</span></td>
 </tr>`;
     })
     .join('\n');
@@ -5391,11 +5387,11 @@ ${active.length === 0
         : `<p>${t('No accessibility or sustainability data could be collected yet: every target is blocked (see above).')}</p>`)
     : `
 <table>
-<caption>${t('Domains ranked by automated accessibility health (axe, best first). Trajectory compares the indicator against ~4 weeks ago. Counts are medians per page over the last 7 days, comparable across sites of any size; this is not a conformance ranking.')}</caption>
-<thead><tr><th scope="col">${t('Domain')}</th><th scope="col" class="num">${t('Score')}</th><th scope="col">${t('Trajectory')}</th><th scope="col" class="num">${t('Pages audited (7d)')}</th><th scope="col" class="num">${t('Median axe / page')}</th><th scope="col" class="num">${t('Median Alfa / page')}</th><th scope="col">${t('Trend')}</th></tr></thead>
+<caption>${t('Domains ranked by automated accessibility health (axe). Scores and medians are snapshots over the last 7 days. Matched-page change compares the latest stored weeks on the same axe-tested URLs and engine version; this is not a conformance ranking.')}</caption>
+<thead><tr><th scope="col">${t('Domain')}</th><th scope="col" class="num">${t('Score')}</th><th scope="col">${t('Matched-page change')}</th><th scope="col" class="num">${t('Pages audited (7d)')}</th><th scope="col" class="num">${t('Median axe / page')}</th><th scope="col" class="num">${t('Median Alfa / page')}</th><th scope="col">${t('Trend')}</th></tr></thead>
 <tbody>${rows}</tbody>
 </table>
-<p class="score-caveat">${t('Scores compare sites on axe violations per page. Axe runs on every page; Alfa is sampled separately. Automated tests find only about a third of barriers, so use scores to track direction, not as a pass/fail.')}</p>
+<p class="score-caveat">${t('Scores describe the sampled axe-tested pages only. Missing data is not a zero-finding result. Samples and engine versions can differ; use matched-page evidence for changes, never scores as a pass/fail.')}</p>
 ${overlay}
 ${sustainTrend}
 ${worstSection}
