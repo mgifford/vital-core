@@ -1,6 +1,7 @@
-# Cut a stable release from merged pull requests. Runs on the first of each
-# month when main has moved since the last stable release; workflow_dispatch
-# lets a feature ship immediately with an explicit or automatic bump.
+# Cut a stable release from merged pull requests once main has settled:
+# a daily check releases only after 48 quiet hours for a feature/major bump
+# (7 days for patch) and a green tests run for the exact main commit.
+# workflow_dispatch can preview or ship with an explicit or automatic bump.
 #
 # The script bumps package.json/package-lock.json, adds the GitHub-generated
 # (pull-request-backed) notes to CHANGELOG.md, commits and pushes the version
@@ -9,7 +10,7 @@ name: release
 
 on:
   schedule:
-    - cron: '23 15 1 * *'
+    - cron: '23 11 * * *'
   workflow_dispatch:
     inputs:
       bump:
@@ -24,6 +25,11 @@ on:
           - major
       dry_run:
         description: Print the planned release without changing files or publishing
+        required: false
+        default: false
+        type: boolean
+      force:
+        description: Skip the quiet-period wait (tests must still pass for this commit)
         required: false
         default: false
         type: boolean
@@ -56,4 +62,5 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_BUMP: ${{ inputs.bump || 'auto' }}
           RELEASE_DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          RELEASE_FORCE: ${{ inputs.force || 'false' }}
         run: node scripts/release.js --bump "$RELEASE_BUMP"

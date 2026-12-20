@@ -68,6 +68,46 @@ export function resolveBump(pullRequests, requested = 'auto') {
   return 'patch';
 }
 
+export const FEATURE_SOAK_HOURS = 48;
+export const PATCH_SOAK_HOURS = 168;
+
+/**
+ * Releases wait for a quiet main branch and a successful test run for its
+ * exact HEAD. Feature/major releases need two quiet days; patch releases
+ * wait a week. `force` skips only the quiet period — it never bypasses tests.
+ */
+export function evaluateReleaseGate({
+  now = new Date(),
+  lastCommitAt,
+  bump = 'patch',
+  headSha = null,
+  testRun = null,
+  force = false,
+  featureSoakHours = FEATURE_SOAK_HOURS,
+  patchSoakHours = PATCH_SOAK_HOURS,
+} = {}) {
+  const lastCommitMs = Date.parse(lastCommitAt);
+  const quietHours = Number.isFinite(lastCommitMs)
+    ? Math.max(0, (now.getTime() - lastCommitMs) / 3600000)
+    : null;
+  const requiredHours = bump === 'patch' ? patchSoakHours : featureSoakHours;
+
+  if (!force && (quietHours == null || quietHours < requiredHours)) {
+    return { ready: false, reason: 'soak', quiet_hours: quietHours, required_hours: requiredHours };
+  }
+  if (!testRun) return { ready: false, reason: 'tests_missing' };
+  if (headSha && testRun.headSha && testRun.headSha !== headSha) {
+    return { ready: false, reason: 'tests_stale', expected_sha: headSha, test_sha: testRun.headSha };
+  }
+  if (testRun.status !== 'completed') {
+    return { ready: false, reason: 'tests_pending', test_url: testRun.url ?? null };
+  }
+  if (testRun.conclusion !== 'success') {
+    return { ready: false, reason: 'tests_failed', test_url: testRun.url ?? null };
+  }
+  return { ready: true, reason: null, quiet_hours: quietHours, required_hours: requiredHours };
+}
+
 export function buildReleaseNotes({ pullRequests, repository, previousTag, tag }) {
   const lines = ['## What\'s Changed', ''];
   for (const [category, title] of CATEGORY_TITLES) {

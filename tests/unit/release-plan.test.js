@@ -4,6 +4,7 @@ import {
   buildReleaseNotes,
   categorizePullRequest,
   coerceVersion,
+  evaluateReleaseGate,
   isBreakingPullRequest,
   nextVersion,
   resolveBump,
@@ -82,4 +83,61 @@ test('changelog entries are inserted below the heading and above older releases'
   assert.match(updated, /^# Changelog\n\nAll notable changes\.\n\n## \[0\.2\.0\] - 2027-01-01\n\n## What's Changed\n\n- A change\.\n\n## \[0\.1\.0\] - 2026-12-20/);
   assert.throws(() => updateChangelog(updated, { version: '0.2.0', date: '2027-01-01', notes: 'again' }), /already contains/);
   assert.match(updateChangelog('', { version: '0.1.0', date: '2026-12-20', notes: 'First.' }), /^# Changelog/);
+});
+
+test('release gate waits for a quiet main branch and green tests for the exact commit', () => {
+  const now = new Date('2026-12-20T12:00:00Z');
+  const testRun = {
+    headSha: 'abc',
+    status: 'completed',
+    conclusion: 'success',
+    url: 'https://github.com/mgifford/vital-core/actions/runs/1',
+  };
+  const base = { now, bump: 'minor', headSha: 'abc', testRun };
+
+  const tooSoon = evaluateReleaseGate({ ...base, lastCommitAt: '2026-12-19T00:00:00Z' });
+  assert.equal(tooSoon.ready, false);
+  assert.equal(tooSoon.reason, 'soak');
+  assert.equal(tooSoon.required_hours, 48);
+
+  const ready = evaluateReleaseGate({ ...base, lastCommitAt: '2026-12-17T12:00:00Z' });
+  assert.equal(ready.ready, true);
+
+  const patchTooSoon = evaluateReleaseGate({ ...base, bump: 'patch', lastCommitAt: '2026-12-17T12:00:00Z' });
+  assert.equal(patchTooSoon.ready, false);
+  assert.equal(patchTooSoon.reason, 'soak');
+  assert.equal(patchTooSoon.required_hours, 168);
+
+  assert.equal(evaluateReleaseGate({ ...base, lastCommitAt: '2026-12-17T12:00:00Z', testRun: null }).reason, 'tests_missing');
+  assert.equal(evaluateReleaseGate({
+    ...base, lastCommitAt: '2026-12-17T12:00:00Z', testRun: { ...testRun, headSha: 'older' },
+  }).reason, 'tests_stale');
+  assert.equal(evaluateReleaseGate({
+    ...base, lastCommitAt: '2026-12-17T12:00:00Z', testRun: { ...testRun, status: 'in_progress', conclusion: '' },
+  }).reason, 'tests_pending');
+  assert.equal(evaluateReleaseGate({
+    ...base, lastCommitAt: '2026-12-17T12:00:00Z', testRun: { ...testRun, conclusion: 'failure' },
+  }).reason, 'tests_failed');
+});
+
+test('force skips only the quiet wait, never a failed test run', () => {
+  const now = new Date('2026-12-20T12:00:00Z');
+  const passing = { headSha: 'abc', status: 'completed', conclusion: 'success' };
+  const forced = evaluateReleaseGate({
+    now,
+    bump: 'minor',
+    headSha: 'abc',
+    lastCommitAt: '2026-12-20T11:59:00Z',
+    testRun: passing,
+    force: true,
+  });
+  assert.equal(forced.ready, true);
+  assert.equal(evaluateReleaseGate({
+    now,
+    bump: 'minor',
+    headSha: 'abc',
+    lastCommitAt: '2026-12-20T11:59:00Z',
+    testRun: { ...passing, conclusion: 'failure' },
+    force: true,
+  }).reason, 'tests_failed');
 });
