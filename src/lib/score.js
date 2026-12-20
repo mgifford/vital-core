@@ -1,5 +1,5 @@
 /**
- * A single comparable automated accessibility health indicator per domain,
+ * An automated accessibility health snapshot per domain,
  * designed to drive action — not a conformance grade or an award.
  *
  * Why not "share of perfectly clean pages": with two strict engines
@@ -12,7 +12,7 @@
  * across a curve, rewards reducing the everyday burden (the thing teams
  * can actually act on), and makes an F genuinely rare and bad.
  *
- * Benchmark anchors (median axe+Alfa findings per page), from observed
+ * Benchmark anchors (median axe findings per page), originally from observed
  * government sites:
  *   ~0   -> 100   exceptional
  *   2    -> 90    (A) very good
@@ -44,26 +44,21 @@ function scoreFromDensity(median) {
 }
 
 export function scoreFor(summary) {
-  const axePages = summary.axe?.pagesScanned ?? 0;
-  const alfaPages = summary.alfa?.pagesScanned ?? 0;
-  const auditedPages = summary.pagesAudited ?? Math.max(axePages, alfaPages);
-  if (!auditedPages) return null;
+  // The score is a snapshot of axe-tested pages only; an unevaluated
+  // page or a missing value must never be treated as zero violations.
+  const axePages = summary?.axe?.pagesScanned;
+  const medianIssues = summary?.axe?.medianViolations;
+  const dirtyPages = summary?.axe?.pagesWithViolations;
+  if (!Number.isSafeInteger(axePages) || axePages <= 0 ||
+      !Number.isFinite(medianIssues) || medianIssues < 0 ||
+      !Number.isSafeInteger(dirtyPages) || dirtyPages < 0 || dirtyPages > axePages ||
+      (dirtyPages === 0 && medianIssues > 0) ||
+      (summary.pagesAudited != null && (!Number.isSafeInteger(summary.pagesAudited) || summary.pagesAudited < axePages))) {
+    return null;
+  }
 
-  // The score is based on axe ALONE, deliberately:
-  //  - axe runs on 100% of pages; Alfa is sampled (~30%), so Alfa's median
-  //    is over a different, smaller page set — mixing two coverage levels
-  //    into one number is unsound.
-  //  - axe counts unique rule violations (stable, comparable across
-  //    sites); Alfa counts individual failing elements, which inflates
-  //    by an order of magnitude for one repeated pattern.
-  // Alfa still runs and is reported separately as independent cross-engine
-  // confirmation — it just doesn't skew the comparable score.
-  const medianIssues = summary.axe?.medianViolations ?? 0;
   const score = scoreFromDensity(medianIssues);
-
-  // Kept for context in the report copy (not part of the score).
-  const dirtyPages = summary.axe?.pagesWithViolations ?? 0;
-  const cleanShare = Math.round(Math.max(0, 1 - dirtyPages / auditedPages) * 100);
+  const cleanShare = Math.round((1 - dirtyPages / axePages) * 100);
 
   return { score, grade: grade(score), band: band(score), medianIssues, cleanShare };
 }
@@ -90,16 +85,24 @@ export function band(score) {
   return 'At risk';
 }
 /**
- * Trajectory of the score across a series of summaries: latest vs
- * `lookback` weeks earlier.
+ * Score change on the canonical matched axe sample for the latest stored week
+ * and its comparison week. A different sample or missing version evidence
+ * cannot establish improvement. Historical whole-week scores are snapshots.
  */
-export function trajectory(series, lookback = 4) {
+export function trajectory(series) {
   if (!series || series.length < 2) return null;
-  const latest = scoreFor(series[series.length - 1]);
-  const idx = Math.max(0, series.length - 1 - lookback);
-  const past = scoreFor(series[idx]);
-  if (!latest || !past) return null;
-  const delta = latest.score - past.score;
+  const latest = series[series.length - 1];
+  const previous = series[series.length - 2];
+  const comparison = latest.comparison;
+  const axe = comparison?.engines?.axe;
+  const median = axe?.metrics?.median_findings;
+  if (!scoreFor(latest) || !scoreFor(previous) ||
+      comparison?.week !== latest.week || comparison?.previous_week !== previous.week ||
+      axe?.status !== 'comparable' || axe.version_status !== 'same' ||
+      !Number.isSafeInteger(axe.matched_pages) || axe.matched_pages <= 0 ||
+      !Number.isFinite(median?.previous) || median.previous < 0 ||
+      !Number.isFinite(median?.current) || median.current < 0) return null;
+  const delta = scoreFromDensity(median.current) - scoreFromDensity(median.previous);
   const direction = delta >= 3 ? 'improving' : delta <= -3 ? 'worsening' : 'stable';
-  return { direction, delta, fromWeek: series[idx].week };
+  return { direction, delta, fromWeek: comparison.previous_week, matchedPages: axe.matched_pages };
 }

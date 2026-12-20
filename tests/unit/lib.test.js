@@ -718,11 +718,8 @@ test('score: density-based, spreads across a curve so F is rare and meaningful',
   assert.equal(band(90), 'Leading'); assert.equal(band(70), 'Typical'); assert.equal(band(40), 'At risk');
   assert.equal(scoreFor({ pagesAudited: 0 }), null, 'no audited pages -> null');
 
-  // Trajectory: improving when the typical page's burden drops.
-  const series = [mk(16), mk(4)];
-  const t = trajectory(series, 4);
-  assert.equal(t.direction, 'improving');
-  assert.ok(t.delta > 0);
+  // Whole-week scores alone do not establish matched-page change.
+  assert.equal(trajectory([mk(16), mk(4)]), null);
 });
 
 test('priority: ranks by pages x severity x reach; fleet flattens across domains', async () => {

@@ -262,7 +262,7 @@ test('renderDomainReport links to History & Trends instead of embedding trend ch
     { byRule: {}, bugsAll: null },
     null
   );
-  assert.match(html, /The typical page has \d+ axe violation\(s\)\./, 'score card states the typical page count');
+  assert.match(html, /The typical axe-tested page has \d+ axe violation\(s\)\./, 'score card states the typical page count');
   assert.doesNotMatch(html, /Biggest lever/, 'no second, untiered "biggest" pick competing with Biggest available win');
 
   // WP2: the multi-week trend charts moved to the History & Trends page; the
@@ -352,7 +352,7 @@ test('renderDomainReport surfaces the viewer exclusion control under the invento
   // C-02: a score-scope note exists (hidden; the script reveals it when a filter is active),
   // and the headline score is never recomputed server-side.
   assert.match(html, /id="score-scope-note" hidden/);
-  assert.match(html, /this whole-site score still reflects every scanned page/);
+  assert.match(html, /the score still reflects all axe-tested pages in the sample/);
 });
 
 test('renderDomainReport Layer-1: three deltas, biggest-win callout, demoted detail', () => {
