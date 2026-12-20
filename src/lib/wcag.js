@@ -68,7 +68,7 @@ const WCAG_CRITERIA = {
   '3.3.2': ['Labels or Instructions', 'A', '2.0'],
   '3.3.3': ['Error Suggestion', 'AA', '2.0'],
   '3.3.4': ['Error Prevention (Legal, Financial, Data)', 'AA', '2.0'],
-  '4.1.1': ['Parsing', 'A', '2.0'],  // removed in WCAG 2.1; retained for WCAG 2.0 engine findings only
+  '4.1.1': ['Parsing', 'A', '2.0'],  // obsolete in WCAG 2.2; retained for earlier standards and engine findings
   '4.1.2': ['Name, Role, Value', 'A', '2.0'],
   '4.1.3': ['Status Messages', 'AA', '2.1'],
   // --- WCAG 2.1 additions ---
@@ -95,6 +95,23 @@ const WCAG_CRITERIA = {
   '3.3.8': ['Accessible Authentication (Minimum)', 'AA', '2.2'],
   '3.3.9': ['Accessible Authentication (Enhanced)', 'AAA', '2.2'],
 };
+
+/**
+ * A/AA evaluation catalog from the same criterion metadata used for findings.
+ * WCAG-EM can select earlier versions and Level A; the OpenACR catalog remains
+ * WCAG 2.2 A+AA. Parsing is obsolete in 2.2, not removed from earlier standards.
+ * AAA is not enumerated by this A/AA evidence export.
+ */
+export function evaluationCriteria({ version = '2.2', level = 'AA' } = {}) {
+  const maxLevel = level === 'A' ? 1 : 2;
+  const levels = { A: 1, AA: 2, AAA: 3 };
+  return Object.entries(WCAG_CRITERIA)
+    .filter(([sc, [, criterionLevel, introduced]]) =>
+      Number(introduced) <= Number(version) && levels[criterionLevel] <= maxLevel &&
+      !(sc === '4.1.1' && Number(version) >= 2.2))
+    .map(([sc, [name, criterionLevel, ver]]) => ({ sc, name, level: criterionLevel, ver }))
+    .sort((a, b) => levels[a.level] - levels[b.level] || a.sc.localeCompare(b.sc, 'en', { numeric: true }));
+}
 
 /**
  * Pull a WCAG SC number out of an axe tag like "wcag412" or "wcag2aa".

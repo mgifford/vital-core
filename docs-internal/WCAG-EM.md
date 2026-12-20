@@ -6,7 +6,7 @@ answer different questions and are not interchangeable.
 | Artifact | Question | Typical use |
 |---|---|---|
 | **OpenACR / ACR / VPAT-style** | What does the vendor/product say about conformance? | Procurement, especially in the USA and Section 508 contexts |
-| **WCAG-EM-aligned evaluation** | How was this website evaluated, with what sample and what outcomes? | A website evaluation, especially outside the USA |
+| **WCAG-EM-aligned evaluation** | How was this website evaluated, with what sample and what outcomes? | A website evaluation in any jurisdiction |
 
 An ACR is a **procurement document**. WCAG-EM is a **W3C evaluation
 methodology and report structure** for a website. A site-wide automated scan is
@@ -40,7 +40,11 @@ targets:
 
 The Accessibility page links whichever artifact is configured. The OpenACR output
 remains an incomplete draft; the WCAG-EM output is an automated
-pre-assessment, not a conformance evaluation.
+pre-assessment, not a conformance evaluation. The OpenACR catalog remains
+WCAG 2.2 A/AA independently of local legal requirements. WCAG-EM selects the
+configured WCAG version and level (through AA). Both exports preserve
+per-engine evidence and identify incomplete URL unions as lower bounds.
+Engine-tested counts are not criterion-level coverage or adherence rates.
 
 ## What the WCAG-EM output contains
 
@@ -52,7 +56,9 @@ pre-assessment, not a conformance evaluation.
   sample.
 - Methods: axe-core and Alfa versions, headless Chromium, no manual AT/keyboard
   testing.
-- Results: every WCAG A/AA criterion is **Failure found** or **Not evaluated**.
+- Results: every configured WCAG A/AA criterion is **Automated finding**
+  (unverified) or **Not evaluated**. The JSON retains its legacy `failed`
+  value for recorded automated findings, with explicit verification status.
   No criterion is marked passed or supported from absence of an automated
   finding.
 - WCAG-EM step status: scope partial/automated; explore not performed; sample
@@ -67,7 +73,7 @@ do not claim the automated file is a completed evaluation.
 
 1. Run VITAL weekly as usual.
 2. Download the WCAG-EM report for the week.
-3. Use its failure/not-evaluated split and evidence examples to plan the manual
+3. Use its automated finding/not-evaluated split and evidence examples to plan the manual
    evaluation.
 4. Complete the W3C WCAG-EM Report Tool with a human-defined scope, structured
    and random sample, manual checks, accessibility support baseline and

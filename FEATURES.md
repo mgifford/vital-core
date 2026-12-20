@@ -136,13 +136,15 @@ not an implementation and grouping is not ownership.
   affected page**, plus total transfer across sampled pages. Time savings are
   never summed into a single visitor-experience claim.
 - The OpenACR export is an **INCOMPLETE DRAFT**, not a conformance report. No
-  automated failure is `not-evaluated` rather than `supports`; the unverified
-  A/AA criteria, draft legal disclaimer and manual-testing gap are explicit.
+  criterion receives a conformance determination from automation alone. Every
+  criterion is `not-evaluated`; recorded findings and manual-testing gaps
+  are explicit.
 - Targets choose `evaluation_report: openacr` (draft OpenACR, for US
   procurement), `wcag-em` (W3C evaluation report for a website) or `both`.
   Unset, a site in a US government domain gets `openacr` and every other site
   `wcag-em`. The WCAG-EM output records scope, the non-representative weekly
-  sample, methods, every A/AA outcome as failure or not-evaluated, step status
+  sample, methods, configured A/AA criterion evidence as an unverified automated finding or
+  not evaluated, step status
   and limitations. See [`docs-internal/WCAG-EM.md`](docs-internal/WCAG-EM.md).
 
 ### Finding Explorer filters
