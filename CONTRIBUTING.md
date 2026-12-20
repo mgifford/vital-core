@@ -105,6 +105,10 @@ Please include:
 
 1. **Keep PRs focused:** Limit each pull request to one clear feature, fix, test update, or documentation improvement.
 2. **Write clear commit messages:** Use concise, informative commit messages that explain the reason for the change.
+   Name feature branches `feat/…` and fix branches `fix/…` when you can: the
+   monthly release workflow uses those prefixes (and the `enhancement` / `bug`
+   labels) to choose the semantic-version bump. See
+   [RELEASING.md](RELEASING.md) for the release process.
 3. **Sync with `upstream/main`:** Before submitting or updating a PR, sync your branch with `upstream/main`:
 
    ```bash

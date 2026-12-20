@@ -1,0 +1,59 @@
+# Cut a stable release from merged pull requests. Runs on the first of each
+# month when main has moved since the last stable release; workflow_dispatch
+# lets a feature ship immediately with an explicit or automatic bump.
+#
+# The script bumps package.json/package-lock.json, adds the GitHub-generated
+# (pull-request-backed) notes to CHANGELOG.md, commits and pushes the version
+# bump, then publishes the tagged GitHub Release.
+name: release
+
+on:
+  schedule:
+    - cron: '23 15 1 * *'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Semantic version increment (auto = major if labeled major, minor for feature branches, otherwise patch)
+        required: true
+        default: auto
+        type: choice
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+      dry_run:
+        description: Print the planned release without changing files or publishing
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Plan or publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_BUMP: ${{ inputs.bump || 'auto' }}
+          RELEASE_DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: node scripts/release.js --bump "$RELEASE_BUMP"
