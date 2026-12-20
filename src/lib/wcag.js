@@ -103,7 +103,7 @@ const WCAG_CRITERIA = {
  * AAA is not enumerated by this A/AA evidence export.
  */
 export function evaluationCriteria({ version = '2.2', level = 'AA' } = {}) {
-  const maxLevel = level === 'A' ? 1 : 2;
+  const maxLevel = String(level).toUpperCase() === 'A' ? 1 : 2;
   const levels = { A: 1, AA: 2, AAA: 3 };
   return Object.entries(WCAG_CRITERIA)
     .filter(([sc, [, criterionLevel, introduced]]) =>

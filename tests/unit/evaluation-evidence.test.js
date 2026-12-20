@@ -94,3 +94,33 @@ test('jurisdiction does not change the explicitly selected WCAG criteria catalog
     assert.equal(data.results.criteria_total, total);
   }
 });
+
+test('overlapping axe and Alfa evidence has a distinct union with separate denominators', () => {
+  const summary = { ...base,
+    axe: { pagesScanned: 100, rules: { 'aria-input-field-name': rule(['a', 'b'], 2, ['wcag412']) } },
+    alfa: { pagesScanned: 5, rules: { 'sia-r12': rule(['b', 'c'], 2, []) } },
+  };
+  const criterion = buildAcrData(summary).scMap.get('4.1.2');
+  assert.equal(criterion.pagesAffected, 3);
+  assert.equal(criterion.pagesAffectedBasis, 'exact');
+  assert.deepEqual(criterion.engineEvidence, [
+    { engine: 'axe-core', pages_affected: 2, pages_affected_basis: 'exact', tested_pages: 100 },
+    { engine: 'Alfa', pages_affected: 2, pages_affected_basis: 'exact', tested_pages: 5 },
+  ]);
+  summary.alfa.rules['sia-r12'] = rule(['d', 'e'], 2, []);
+  assert.equal(buildAcrData(summary).scMap.get('4.1.2').pagesAffected, 4);
+  summary.alfa.rules['sia-r12'] = rule(['d', 'e'], 4, []);
+  const capped = buildAcrData(summary).scMap.get('4.1.2');
+  assert.equal(capped.pagesAffected, 4);
+  assert.equal(capped.pagesAffectedBasis, 'lower_bound');
+});
+
+test('accepts lower-case level A and trimmed version as config validation does', () => {
+  const data = buildWcagEmData({
+    domain: 'example.org', findingPolicy: { conformance: { version: ' 2.1 ', level: 'a' } },
+  }, base, base.week);
+  assert.equal(data.evaluation.conformance_target.level, 'A');
+  assert.equal(data.results.criteria_scope.level, 'A');
+  assert.ok(data.results.criteria.every((c) => c.level === 'A'));
+  assert.ok(data.results.criteria.some((c) => c.sc === '4.1.1'));
+});

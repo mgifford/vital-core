@@ -32,7 +32,12 @@ function uniqueExamples(scMap, limit = 50) {
 }
 
 export function buildWcagEmData(target, summary, week) {
-  const conformance = target.findingPolicy?.conformance ?? { version: '2.2', level: 'AA' };
+  const configured = target.findingPolicy?.conformance ?? {};
+  const conformance = {
+    ...configured,
+    version: String(configured.version ?? '2.2').trim(),
+    level: String(configured.level ?? 'AA').toUpperCase(),
+  };
   const acr = buildAcrData(summary, conformance);
   const criteria = [...acr.scMap.values()].map((entry) => ({
     sc: entry.sc,
