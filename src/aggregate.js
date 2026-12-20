@@ -7,6 +7,7 @@ const filePfx = (domain, week) => `${domain}_${weekToDateStamp(week)}`;
 import { renderDomainReport, renderIndex, writeAsset, setSustainabilityMetric, setInteractiveCharts, setLocale, setReportLanguages, renderLighthousePage, renderReadabilityPage, renderTechPage, renderArchivePage, renderAccessibilityPage, renderExplorerPage, renderStandardsPage, renderSecurityPage, renderErrorsPage, renderImagesPage, renderPdfsPage, renderTechFindingsPage, renderThirdPartyPage, renderUrlLookup, renderHistoryPage, renderArchiveEvidencePage, redirectStub, PAGE_REDIRECTS } from './report-html.js';
 import { buildBugReports, bugReportsMarkdown } from './lib/bug-report.js';
 import { summarizeEvidenceCoverage } from './lib/evidence-coverage.js';
+import { buildWeekComparison, WEEK_COMPARISON_SCHEMA } from './lib/week-comparison.js';
 import { loadPriorityUrls } from './lib/top-tasks.js';
 import { loadFindings, saveFindings, updateFindings } from './lib/findings.js';
 import { weekDeltas, severityBurndown, streaks, deltaSeries } from './lib/progress.js';
@@ -113,17 +114,46 @@ for (const target of config.targets) {
 
   const weeks = fs.readdirSync(domainDir).filter((w) => /^\d{4}-W\d{2}$/.test(w)).sort(compareWeeks);
   const series = [];
+  let previousCompared = null;
 
   for (const week of weeks) {
-    const summary = summarizeWeek(target, week, series[series.length - 1] ?? null);
+    const summaryPath = path.join(domainDir, week, 'summary.json');
+    const pagesDir = path.join(domainDir, week, 'pages');
+    const loadedRecords = fs.existsSync(pagesDir)
+      ? fs.readdirSync(pagesDir)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => resolvePageRecord(domainDir, JSON.parse(fs.readFileSync(path.join(pagesDir, f), 'utf8'))))
+      : null;
+    const summary = summarizeWeek(target, week, series[series.length - 1] ?? null, loadedRecords);
     if (summary) {
+      const currentRecords = loadedRecords ? withoutBlockedAudits(loadedRecords) : null;
+      if (currentRecords) {
+        // When the previous week's page detail has been pruned, keep a
+        // comparison computed while that detail still existed.
+        let storedComparison = null;
+        if (previousCompared && previousCompared.records == null && fs.existsSync(summaryPath)) {
+          try {
+            storedComparison = JSON.parse(fs.readFileSync(summaryPath, 'utf8')).comparison;
+          } catch { /* an unreadable old summary is simply recomputed as not comparable */ }
+        }
+        summary.comparison = storedComparison?.schema_version === WEEK_COMPARISON_SCHEMA
+          ? storedComparison
+          : buildWeekComparison({
+            week,
+            previousWeek: previousCompared?.week ?? null,
+            previousRecords: previousCompared?.records ?? null,
+            previousSummary: previousCompared?.summary ?? null,
+            currentRecords,
+            currentSummary: summary,
+          });
+      }
       summary.evidenceCoverage = summarizeEvidenceCoverage(summary);
       series.push(summary);
+      previousCompared = { week, summary, records: currentRecords };
       // The region CSV is written later, but its name is deterministic, so
       // record it here: summary.json is written below and a pruned week must
       // still link to the export it shipped with.
       if (summary.regions) summary.regions.csv = `${filePfx(target.domain, week)}_regions.csv`;
-      const summaryPath = path.join(domainDir, week, 'summary.json');
       // summarizeRecords() stamps a fresh generatedAt on every call, even
       // for weeks whose underlying page data hasn't changed since the last
       // run (aggregate.js recomputes ALL retained weeks every run, not just
@@ -622,7 +652,7 @@ function currentSecurity(target, security) {
   return withCurrentGovernmentCheck(security, target.domain, target.governmentDomains);
 }
 
-function summarizeWeek(target, week, previousSummary = null) {
+function summarizeWeek(target, week, previousSummary = null, loadedRecords = null) {
   const domainDir = path.join(DIRS.data, target.key);
   const pagesDir = path.join(domainDir, week, 'pages');
   const summaryPath = path.join(domainDir, week, 'summary.json');
@@ -635,7 +665,7 @@ function summarizeWeek(target, week, previousSummary = null) {
     return summary;
   }
 
-  const records = withoutBlockedAudits(fs.readdirSync(pagesDir)
+  const records = withoutBlockedAudits(loadedRecords ?? fs.readdirSync(pagesDir)
     .filter((f) => f.endsWith('.json'))
     .map((f) => resolvePageRecord(domainDir, JSON.parse(fs.readFileSync(path.join(pagesDir, f), 'utf8')))));
   if (records.length === 0) return null;
@@ -1049,7 +1079,7 @@ function summarizeRecords(target, week, records, brokenLinks) {
     // Per-engine coverage: which engines actually ran on this page.
     for (const e of ['axe', 'alfa', 'plain-language', 'deprecated-html', 'resources', 'standards', 'security', 'lighthouse', 'sustainability', 'tech']) {
       const key = { 'plain-language': 'plainLanguage', 'deprecated-html': 'deprecatedHtml' }[e] ?? e;
-      if (rec[key]) enginePageCounts[e] = (enginePageCounts[e] ?? 0) + 1;
+      if (rec[key] && rec[key].skipped !== true) enginePageCounts[e] = (enginePageCounts[e] ?? 0) + 1;
     }
     if (rec.plainLanguage) {
       plPagesChecked++;

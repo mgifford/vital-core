@@ -516,6 +516,9 @@ try {
   const reportPath = path.join(SANDBOX, 'docs', 'reports', 'localhost', '2026-W24', 'index.html');
   const report = fs.readFileSync(reportPath, 'utf8');
   assert(report.includes('Changes since 2026-W23'), 'report includes week-over-week section');
+  assert(report.includes('Comparable accessibility change'), 'report includes the matched-page comparison section');
+  assert(w2summary.comparison?.engines?.axe?.status === 'comparable', 'week 2 records a comparable matched-page axe comparison');
+  assert(w2summary.comparison.engines.axe.matched_pages > 0, 'the week 2 matched-page axe cohort is not empty');
   assert(report.includes('lang="en"') && report.includes('Skip to content'), 'report has basic accessibility scaffolding');
   // Theme toggle: action-describing aria-label, sun+moon icons, no-flash script.
   assert(report.includes('id="theme-toggle"') && /aria-label="Theme: Switch to (dark|light) mode"/.test(report), 'theme toggle present with action label');
@@ -947,6 +950,9 @@ try {
 
   const comment = run('src/issue-comment.js', [], '2026-W24');
   assert(comment.includes('localhost: 2026-W24') && comment.includes('Median axe violations'), 'issue comment generated with deltas');
+  assert(comment.includes('Coverage (kept separate from accessibility)'), 'weekly comment separates coverage from accessibility');
+  assert(comment.includes('Accessibility on matched pages only'), 'weekly comment labels its matched-page accessibility comparison');
+  assert(comment.includes('Scan week: **2026-W24** · Comparison week: **2026-W23**'), 'weekly comment labels the scan and comparison weeks');
 
   // --- Unlisted: the same site, set to `unlisted: true`, keeps its data and
   // its report pages but drops out of everything that lists sites.

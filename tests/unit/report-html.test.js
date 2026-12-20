@@ -1642,3 +1642,73 @@ test('Lighthouse recommendations: metrics stay out (even from older summaries) a
   assert.match(section, /<code>ai-catalog\.json<\/code> schema is valid/);
   assert.doesNotMatch(section, /`/, 'no raw Markdown backticks');
 });
+
+test('renderDomainReport shows matched-page deltas and marks a non-comparable engine', () => {
+  const target = { key: 'www.example.gov', domain: 'www.example.gov' };
+  const prev = {
+    week: '2026-W24',
+    pagesScanned: 20,
+    pagesAudited: 20,
+    generatedAt: '2026-06-08T00:00:00.000Z',
+    axe: { medianViolations: 3, pagesScanned: 20, pagesWithViolations: 7, rules: { 'image-alt': { pages: 2 } } },
+    alfa: { medianFailures: 10, pagesScanned: 9, pagesWithFailures: 2, rules: {} },
+  };
+  const summary = {
+    ...prev,
+    week: '2026-W25',
+    generatedAt: '2026-06-15T00:00:00.000Z',
+    axe: { medianViolations: 4, pagesScanned: 21, pagesWithViolations: 8, rules: { 'image-alt': { pages: 3 }, 'link-name': { pages: 1 } } },
+    comparison: {
+      schema_version: 'weekly-comparison/1',
+      week: '2026-W25',
+      previous_week: '2026-W24',
+      coverage: {
+        previous: {
+          pages_attempted: 20, pages_succeeded: 20, pages_scanned: 20, pages_audited: 20,
+          engine_completed: { axe: 20, alfa: 9 }, engine_skipped: {}, skip_reasons: {},
+          blocked_pages: 0, robots_skipped: 0, error_statuses: {},
+        },
+        current: {
+          pages_attempted: 21, pages_succeeded: 21, pages_scanned: 21, pages_audited: 21,
+          engine_completed: { axe: 21, alfa: 0 }, engine_skipped: { alfa: 9 },
+          skip_reasons: { alfa: { 'page-too-large': 9 } },
+          blocked_pages: 0, robots_skipped: 0, error_statuses: {},
+        },
+        missing_urls: { count: 2, sample: ['https://www.example.gov/old'] },
+        new_urls: 3,
+      },
+      engines: {
+        axe: {
+          status: 'comparable', reason: null, matched_pages: 11, previous_completed: 20, current_completed: 21,
+          previous_versions: ['4.12.0'], current_versions: ['4.12.0'], version_status: 'same',
+          metrics: {
+            median_findings: { previous: 3, current: 4, delta: 1 },
+            pages_with_findings: { previous: 7, current: 8, delta: 1 },
+          },
+          rule_changes: { appeared: ['link-name'], resolved: [], changed: [{ id: 'image-alt', pagesBefore: 2, pagesAfter: 3 }] },
+        },
+        alfa: {
+          status: 'not_comparable', reason: 'no_current_results', matched_pages: 0,
+          previous_completed: 9, current_completed: 0,
+          previous_versions: ['0.84.0'], current_versions: [], version_status: 'unknown',
+          metrics: null, rule_changes: null,
+        },
+      },
+    },
+  };
+  const series = [prev, summary];
+  const html = renderDomainReport(target, summary, prev, null, series, [], { byRule: {}, bugsAll: null });
+
+  assert.match(html, /Comparable accessibility change/);
+  assert.match(html, /11 matched page\(s\); engine version 4\.12\.0 unchanged/);
+  assert.match(html, /Alfa — not comparable/);
+  assert.match(html, /no completed result this week/);
+  assert.match(html, /Matched-page accessibility results, 2026-W24 to 2026-W25/);
+  assert.match(html, /Median axe violations \/ page[\s\S]*?\+1 worse/);
+  assert.match(html, /Changes since 2026-W24/);
+  assert.match(html, /link-name<\/code> appeared on a matched page/);
+  assert.doesNotMatch(html, /appeared this week/, 'the old whole-cohort rule change wording is gone');
+
+  const withoutComparison = renderDomainReport(target, { ...prev, week: '2026-W25' }, prev, null, [prev, { ...prev, week: '2026-W25' }], [], { byRule: {}, bugsAll: null });
+  assert.match(withoutComparison, /Not comparable: no matched-page comparison was recorded for this week/);
+});

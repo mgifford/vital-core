@@ -129,6 +129,15 @@ week belong to one dataset; week-over-week change is the primary signal.
 `summary.json` files are committed and kept **forever**, so trend graphs
 never break — even after the raw per-page detail is pruned.
 
+**Compare like with like.** Each summary stores a `comparison` against the
+previous stored week. Accessibility deltas are computed only over URLs that
+have a completed result from the same axe-core/Alfa version in both weeks;
+engine dropout, a version change, no overlap or missing page detail produces
+`not_comparable` instead of a number. Coverage is reported separately (pages
+attempted/succeeded, per-engine completion, skip and error reasons, missing
+URLs) and is never treated as a pass. The comparison is derived once during
+aggregation from existing page records, so it adds no scans or requests.
+
 **Ledgers** (`findings.json`, `resources.json`, etc.) are committed JSON
 files that accumulate across the whole life of a site, so they survive
 page-detail pruning and answer "when did this first appear?".

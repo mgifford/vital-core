@@ -446,6 +446,19 @@ rule or cluster was found on, the full cluster and resource lists, and broken
 links. That evidence is in `<week>/findings.json` and the week's report and
 CSVs.
 
+Each weekly summary also carries an additive `comparison`
+(`schema_version: "weekly-comparison/1"`) against the previous stored week.
+Its `engines.axe` and `engines.alfa` blocks are comparable only when the same
+URL had a completed result from the same engine version in both weeks;
+otherwise `status` is `not_comparable`, with a `reason` and the matched-page
+count. When comparable, they carry the matched-page median and page-count
+deltas and rule-level changes. `comparison.coverage` is separate: attempted /
+succeeded pages, completed and skipped pages per engine, skip/error reasons,
+and URLs recorded in the previous week but absent this week. Missing page
+detail stays `not_comparable`; it is never treated as an empty or clean
+comparison. `weekly.diffs` remains the whole-cohort rate diagnostic for
+existing consumers — use `comparison` for accessibility trend claims.
+
 ---
 
 ## Schemas

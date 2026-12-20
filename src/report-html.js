@@ -4535,6 +4535,102 @@ ${coverage.notes.length ? `<ul class="coverage-notes">${coverage.notes.map((note
 </section>`;
 }
 
+function comparisonReasonText(reason) {
+  switch (reason) {
+    case 'no_previous_week': return t('first recorded week; no earlier week to compare');
+    case 'page_detail_unavailable': return t('page detail is unavailable for one of the weeks');
+    case 'no_previous_results': return t('no completed result in the previous week');
+    case 'no_current_results': return t('no completed result this week (the engine did not complete or was skipped)');
+    case 'engine_version_unknown': return t('the engine version is not recorded for both weeks');
+    case 'engine_version_changed': return t('the engine version changed between the weeks');
+    case 'no_matched_pages': return t('no URL has completed results in both weeks');
+    default: return reason ?? t('comparison unavailable');
+  }
+}
+
+function comparisonEngineStatus(engine, result) {
+  const label = engine === 'axe' ? 'axe-core' : 'Alfa';
+  if (!result) return '';
+  if (result.status === 'comparable') {
+    const version = result.current_versions?.[0] ?? t('not recorded');
+    return `<p class="note"><strong>${esc(label)}</strong> — ${t('comparable: @n matched page(s); engine version @version unchanged.', { '@n': nf(result.matched_pages), '@version': esc(version) })}</p>`;
+  }
+  let detail = comparisonReasonText(result.reason);
+  if (result.reason === 'engine_version_changed') {
+    detail += ` (${esc((result.previous_versions ?? []).join(', ') || t('not recorded'))} → ${esc((result.current_versions ?? []).join(', ') || t('not recorded'))})`;
+  }
+  return `<p class="note"><strong>${esc(label)} — ${t('not comparable')}</strong>: ${esc(detail)}. ${t('@matched matched page(s); @previous completed previously and @current this week.', { '@matched': nf(result.matched_pages), '@previous': nf(result.previous_completed), '@current': nf(result.current_completed) })}</p>`;
+}
+
+function comparisonMetricRows(engine, result) {
+  if (result?.status !== 'comparable' || !result.metrics) return '';
+  const label = engine === 'axe' ? 'axe-core' : 'Alfa';
+  const metrics = [
+    [engine === 'axe' ? t('Median axe violations / page') : t('Median Alfa failures / page'), result.metrics.median_findings],
+    [engine === 'axe' ? t('Pages with axe violations') : t('Pages with Alfa failures'), result.metrics.pages_with_findings],
+  ];
+  return metrics.map(([name, metric]) => `<tr><td>${esc(label)}</td><th scope="row">${esc(name)}</th><td class="num">${nf(metric.previous)}</td><td class="num">${nf(metric.current)}</td><td>${delta(metric.delta)}</td></tr>`).join('');
+}
+
+function matchedChangeList(engineName, result) {
+  if (result?.status !== 'comparable' || !result.rule_changes) {
+    return `<h3>${esc(engineName)}</h3><p>${t('Not comparable: no matched-page rule trend is shown for this engine.')}</p>`;
+  }
+  const items = [];
+  for (const id of result.rule_changes.appeared) {
+    items.push(`<li><strong>${t('New:')}</strong> <code>${esc(id)}</code> ${t('appeared on a matched page.')}</li>`);
+  }
+  for (const id of result.rule_changes.resolved) {
+    items.push(`<li><strong>${t('Resolved:')}</strong> <code>${esc(id)}</code> ${t('no longer fails on any matched page.')}</li>`);
+  }
+  for (const c of result.rule_changes.changed) {
+    items.push(`<li><code>${esc(c.id)}</code> ${t('changed: @before → @after matched page(s) affected.', { '@before': nf(c.pagesBefore), '@after': nf(c.pagesAfter) })}</li>`);
+  }
+  if (items.length === 0) return `<h3>${esc(engineName)}</h3><p>${t('No rule-level changes on matched pages.')}</p>`;
+  return `<h3>${esc(engineName)}</h3><ul>${items.join('\n')}</ul>`;
+}
+
+function comparabilitySection(summary, prev) {
+  const comparison = summary.comparison;
+  if (!comparison) {
+    if (!prev) return '';
+    return `<section class="comparison-summary" aria-labelledby="h-comparability">
+${heading('h-comparability', t('Comparable accessibility change'), 2)}
+<p class="note">${t('Not comparable: no matched-page comparison was recorded for this week. No accessibility trend is shown.')}</p>
+</section>`;
+  }
+  const axe = comparison.engines?.axe;
+  const alfa = comparison.engines?.alfa;
+  const previousWeek = comparison.previous_week ?? prev?.week ?? '';
+  const comparable = [axe, alfa].filter((result) => result?.status === 'comparable');
+  const rows = `${comparisonMetricRows('axe', axe)}${comparisonMetricRows('alfa', alfa)}`;
+  const changeCount = comparable.reduce((total, result) => {
+    const changes = result.rule_changes;
+    return total + (changes ? changes.appeared.length + changes.resolved.length + changes.changed.length : 0);
+  }, 0);
+  const changeDetails = previousWeek
+    ? drilldown(
+      'h-wow',
+      t('Changes since @week', { '@week': previousWeek }),
+      t('@n change(s)', { '@n': nf(changeCount) }),
+      `${matchedChangeList('axe-core', axe)}${matchedChangeList('Alfa', alfa)}`
+    )
+    : '';
+  return `<section class="comparison-summary" aria-labelledby="h-comparability">
+${heading('h-comparability', t('Comparable accessibility change'), 2)}
+<p class="meta">${t('Only URLs with a completed result from the same engine version in both weeks are compared. Matched pages are a subset, not a replacement for this week\'s whole-week counts.')}</p>
+${comparisonEngineStatus('axe', axe)}
+${comparisonEngineStatus('alfa', alfa)}
+${rows ? `<table class="comparison-table">
+<caption>${t('Matched-page accessibility results, @previous to @current.', { '@previous': esc(previousWeek), '@current': esc(summary.week) })}</caption>
+<thead><tr><th scope="col">${t('Engine')}</th><th scope="col">${t('Metric')}</th><th scope="col" class="num">${esc(previousWeek)}</th><th scope="col" class="num">${esc(summary.week)}</th><th scope="col">${t('Change')}</th></tr></thead>
+<tbody>${rows}</tbody>
+</table>` : ''}
+${comparable.length === 0 ? `<p class="note">${t('No matched-page accessibility trend is shown for this week because the evidence is not comparable.')}</p>` : ''}
+${changeDetails}
+</section>`;
+}
+
 export function renderDomainReport(target, summary, prev, diff, series, bugs = [], csvLinks = { byRule: {}, bugsAll: null }, invSummary = null, progress = { new: [], fixed: [], regressed: [] }) {
   const score = scoreFor(summary);
   const scoreFormat = target.display?.score_format ?? 'percent';
@@ -4548,9 +4644,6 @@ export function renderDomainReport(target, summary, prev, diff, series, bugs = [
   // practice/AAA findings belong in "Beyond the requirements", not the headline.
   const winPool = bugs.filter((bug) => bug.wcag_sc && isRequiredFinding(bug));
   const win = winPool.length ? rankBugs(winPool, 1)[0] : null;
-  const changeCount = diff
-    ? [diff.axe, diff.alfa].reduce((a, d) => a + d.appeared.length + d.resolved.length + d.changed.length, 0)
-    : 0;
 
   // --- Layer 3 detail, built once, then demoted into collapsed <details> ---
   const atGlanceInner = `<dl class="ledger">
@@ -4611,6 +4704,7 @@ ${score && scoreFormat !== 'none' ? `<aside class="scorecard" aria-label="Automa
 <p class="note score-scope-note" id="score-scope-note" hidden>${t('You have URL exclusions active. They filter the findings on the Accessibility page; this whole-site score still reflects every scanned page.')}</p>` : ''}
 
 ${coverageSummarySection(summary, prev, invSummary)}
+${comparabilitySection(summary, prev)}
 ${performanceResourcesSection(summary)}
 ${performanceInvestigationsSection(summary)}
 
@@ -4654,9 +4748,6 @@ ${progressSection(prog, bugs)}
 ${drilldown('h-summary', t('This week at a glance'), t('@n issue type(s)', { '@n': nf(bugs.length) }), atGlanceInner)}
 
 ${series.length > 1 ? `<p class="meta see-history"><a href="${esc(pageHref('history'))}"><strong>${esc(t('History & Trends'))} →</strong></a> ${t('Severity, Lighthouse and other measures across @n weeks.', { '@n': nf(series.length) })}</p>` : ''}
-
-${diff ? drilldown('h-wow', t('Changes since @week', { '@week': diff.prevWeek }), t('@n change(s)', { '@n': nf(changeCount) }), `${changeList('axe-core', diff.axe)}
-${changeList('Alfa', diff.alfa)}`) : ''}
 
 ${resourcesSection(summary)}
 ${exclusionFilterScript()}
@@ -4847,23 +4938,6 @@ ${content}
     apiFinding: { key: target.key, week: summary.week },
     target,
   });
-}
-
-function changeList(engineName, d) {
-  const items = [];
-  for (const id of d.appeared) items.push(`<li><strong>New:</strong> ${esc(id)} appeared this week.</li>`);
-  for (const id of d.resolved) items.push(`<li><strong>Resolved:</strong> ${esc(id)} no longer fails on any scanned page.</li>`);
-  for (const c of d.changed) {
-    const dir = c.pagesAfter > c.pagesBefore ? 'spread' : 'shrank';
-    // Show rates alongside raw counts when coverage data is available so that
-    // a growing sample doesn't make a stable rule look like it's spreading.
-    const rateNote = (c.prevScanned > 0 && c.currScanned > 0)
-      ? ` (rate: ${Math.round(c.pagesBefore / c.prevScanned * 100)}% → ${Math.round(c.pagesAfter / c.currScanned * 100)}% of pages scanned)`
-      : '';
-    items.push(`<li>${esc(c.id)} ${dir}: ${c.pagesBefore} → ${c.pagesAfter} pages affected${rateNote}.</li>`);
-  }
-  if (items.length === 0) return `<h3>${esc(engineName)}</h3><p>No rule-level changes.</p>`;
-  return `<h3>${esc(engineName)}</h3><ul>${items.join('\n')}</ul>`;
 }
 
 /**
