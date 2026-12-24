@@ -1,0 +1,1174 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "earl": "http://www.w3.org/ns/earl#",
+    "dct": "http://purl.org/dc/terms/",
+    "doap": "http://usefulinc.com/ns/doap#",
+    "ptr": "http://www.w3.org/2009/pointers#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "foaf": "http://xmlns.com/foaf/0.1/",
+    "vital": "https://mgifford.github.io/vital-core/ns/earl#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:vital-core:earl-export:88a1b4bef431ca878b554c1ecc5f97911f75ce508df9ef8fc87869d233d8af3f",
+      "@type": "vital:EarlExport",
+      "vital:schemaVersion": "vital-core-earl/1",
+      "vital:coverageSchemaVersion": "vital-core-earl-coverage/1",
+      "vital:jsonldContextVersion": "vital-core-earl-context/1",
+      "vital:assertionIdProfile": "vital-core-earl-assertion/v1",
+      "vital:generatedAt": "2026-01-09T12:00:00.000Z",
+      "vital:scannedAt": "2026-01-03T07:08:05.000Z",
+      "vital:targetKey": "example.invalid",
+      "vital:domain": "example.invalid",
+      "vital:week": "2026-W02",
+      "vital:runIds": [
+        "synthetic-run-a",
+        "synthetic-run-b"
+      ],
+      "vital:synthetic": true,
+      "vital:assertionCount": 10,
+      "vital:sourceLineageId": "vcs-0c4f72e40e6b36afd00c9379b1803fbd",
+      "vital:coverage": {
+        "@id": "urn:vital-core:artifact:earl-coverage"
+      },
+      "vital:coverageArtifact": "earl-coverage.json",
+      "vital:status": "partial"
+    },
+    {
+      "@id": "urn:vital-core:assertion:64c82bf4dbee079256e56fd13b1bed2eae8f70fda84996a5901413afd62fd022",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:axe:4.14.1"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/dialog"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:axe:button-name"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:64c82bf4dbee079256e56fd13b1bed2eae8f70fda84996a5901413afd62fd022:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:failed"
+        },
+        "dct:date": {
+          "@value": "2026-01-03T07:04:05.000Z",
+          "@type": "xsd:dateTime"
+        },
+        "earl:info": "Buttons must have discernible text",
+        "earl:pointer": {
+          "@id": "urn:vital-core:assertion:64c82bf4dbee079256e56fd13b1bed2eae8f70fda84996a5901413afd62fd022:pointer",
+          "@type": [
+            "ptr:Pointer",
+            "ptr:CSSSelectorPointer"
+          ],
+          "ptr:reference": {
+            "@id": "https://example.invalid/dialog"
+          },
+          "ptr:expression": "#close",
+          "vital:locatorType": "css",
+          "vital:nativeLocatorField": "target",
+          "vital:resolution": "resolved",
+          "vital:resolutionMethod": "css",
+          "vital:resolutionConfidence": "high",
+          "vital:resolvedTargetId": "urn:vital-core:target:71017ef439f1bf7e916a3c48"
+        }
+      },
+      "vital:sourceObservationKey": "c5cf27700b4e1539a89cdad7e55520db0393f6b2b3abd48f45594a742d3201a6",
+      "vital:sourceType": "page-example",
+      "vital:scope": "element",
+      "vital:rawEvidenceRef": "pages/fixture-dialog.json#/axe/violations/button-name/examples/0",
+      "vital:pageId": "fixture-dialog",
+      "vital:runId": "synthetic-run-b",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-1413dafb",
+      "vital:occurrenceId": "VO-517d93ed",
+      "vital:patternId": "VS-e7298c00",
+      "vital:findingRef": "VFR-9fd1b5d4",
+      "vital:patternFingerprint": "f504ed9a9dc9cea21f6dfbeec8608d9d1b38884682ab7aa8783932da86604216",
+      "vital:patternDisplayId": "A11Y-PAT-F504ED9A9DC9",
+      "vital:occurrenceFingerprint": "9511dfd088f11f4bb933b47ed48d28658702c80d5310cd14f15eae8525928b0a",
+      "vital:occurrenceDisplayId": "A11Y-OCC-9511DFD088F1",
+      "vital:nativeRuleId": "button-name",
+      "vital:ruleTitle": "Buttons must have discernible text",
+      "vital:documentationUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name",
+      "vital:messageSource": "engine-rule-help",
+      "vital:locatorType": "css",
+      "vital:nativeLocatorField": "target",
+      "vital:resolution": "resolved",
+      "vital:resolutionMethod": "css",
+      "vital:resolutionConfidence": "high",
+      "vital:resolvedTargetId": "urn:vital-core:target:71017ef439f1bf7e916a3c48",
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "dark",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:contextKey": "chromium|1280x800|dark|none|no-preference|en|no-consent-state",
+      "vital:finalUrl": "https://example.invalid/dialog",
+      "vital:reportedStandardsReferences": [
+        "wcag2a",
+        "wcag412"
+      ],
+      "vital:nativeImpact": "critical",
+      "vital:samplingRate": 1,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false,
+      "vital:htmlEvidenceAvailable": true
+    },
+    {
+      "@id": "urn:vital-core:assertion:ea567700a1ad54e08d14973a2fac531c1f51948eaaceaccf3ff28d7d4d4ec2aa",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:alfa:0.117.0"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/dialog"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:alfa:sia-r12"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:ea567700a1ad54e08d14973a2fac531c1f51948eaaceaccf3ff28d7d4d4ec2aa:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:failed"
+        },
+        "dct:date": {
+          "@value": "2026-01-03T07:04:05.000Z",
+          "@type": "xsd:dateTime"
+        }
+      },
+      "vital:sourceObservationKey": "edac6aa24673a42b5d2c2065d256961d8948f891dcd9abb95a41c3f7c2dba6da",
+      "vital:sourceType": "page-example",
+      "vital:scope": "element",
+      "vital:rawEvidenceRef": "pages/fixture-dialog.json#/alfa/failed/sia-r12/examples/0",
+      "vital:pageId": "fixture-dialog",
+      "vital:runId": "synthetic-run-b",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-32ddb6fd",
+      "vital:occurrenceId": "VO-09f43f55",
+      "vital:patternId": "VS-29f9f921",
+      "vital:findingRef": "VFR-b3831b59",
+      "vital:patternFingerprint": "ad0073870b6fd756f40ebc12c52eccbf63f75e664027d547f5b4c58e337d6b97",
+      "vital:patternDisplayId": "A11Y-PAT-AD0073870B6F",
+      "vital:occurrenceFingerprint": "41c18bda012fa168b116b29cbe4f60361d556e5d6d42f09f8c81084b4d31cb5a",
+      "vital:occurrenceDisplayId": "A11Y-OCC-41C18BDA012F",
+      "vital:nativeRuleId": "sia-r12",
+      "vital:ruleTitle": "Button has accessible name",
+      "vital:documentationUrl": "https://alfa.siteimprove.com/rules/sia-r12",
+      "vital:locatorType": "serialized-node-description",
+      "vital:nativeLocatorField": "target",
+      "vital:resolution": "unresolved",
+      "vital:resolutionMethod": "none",
+      "vital:resolutionConfidence": "none",
+      "vital:ambiguity": "serialized-node-description-not-a-selector",
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "dark",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:contextKey": "chromium|1280x800|dark|none|no-preference|en|no-consent-state",
+      "vital:finalUrl": "https://example.invalid/dialog",
+      "vital:samplingRate": 0.5,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false
+    },
+    {
+      "@id": "urn:vital-core:assertion:05a80f420a57e1f54e949288aa8850010e7fd2506c87d4d3c17a7155cb64bf2c",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:axe:4.14.1"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/form"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:axe:button-name"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:05a80f420a57e1f54e949288aa8850010e7fd2506c87d4d3c17a7155cb64bf2c:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:failed"
+        },
+        "dct:date": {
+          "@value": "2026-01-02T03:04:05.000Z",
+          "@type": "xsd:dateTime"
+        },
+        "earl:info": "Buttons must have discernible text",
+        "earl:pointer": {
+          "@id": "urn:vital-core:assertion:05a80f420a57e1f54e949288aa8850010e7fd2506c87d4d3c17a7155cb64bf2c:pointer",
+          "@type": [
+            "ptr:Pointer",
+            "ptr:CSSSelectorPointer"
+          ],
+          "ptr:reference": {
+            "@id": "https://example.invalid/form"
+          },
+          "ptr:expression": "#submit",
+          "vital:locatorType": "css",
+          "vital:nativeLocatorField": "target",
+          "vital:resolution": "resolved",
+          "vital:resolutionMethod": "css",
+          "vital:resolutionConfidence": "high",
+          "vital:resolvedTargetId": "urn:vital-core:target:b27a615a3548999945e352d7"
+        }
+      },
+      "vital:sourceObservationKey": "e8c9536d3509c9d7dc8a8327693e8854d3aceb3598c4856d183991cc20cfae41",
+      "vital:sourceType": "page-example",
+      "vital:scope": "element",
+      "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/violations/button-name/examples/0",
+      "vital:pageId": "fixture-form",
+      "vital:runId": "synthetic-run-a",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-bce2e472",
+      "vital:occurrenceId": "VO-e0746378",
+      "vital:patternId": "VS-e7298c00",
+      "vital:findingRef": "VFR-9fd1b5d4",
+      "vital:patternFingerprint": "6e251b552f6d88d419942f0033cd5ff054989a700332e182aa8879ba0483202a",
+      "vital:patternDisplayId": "A11Y-PAT-6E251B552F6D",
+      "vital:occurrenceFingerprint": "f60594bb4c461de716f7d26a6f80dc3176ca14193cce53be7cd7e5a6c2fd942a",
+      "vital:occurrenceDisplayId": "A11Y-OCC-F60594BB4C46",
+      "vital:nativeRuleId": "button-name",
+      "vital:ruleTitle": "Buttons must have discernible text",
+      "vital:documentationUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name",
+      "vital:messageSource": "engine-rule-help",
+      "vital:locatorType": "css",
+      "vital:nativeLocatorField": "target",
+      "vital:resolution": "resolved",
+      "vital:resolutionMethod": "css",
+      "vital:resolutionConfidence": "high",
+      "vital:resolvedTargetId": "urn:vital-core:target:b27a615a3548999945e352d7",
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "light",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:consentState": "dialog_open_then_clicked",
+      "vital:contextKey": "chromium|1280x800|light|none|no-preference|en|dialog_open_then_clicked",
+      "vital:finalUrl": "https://example.invalid/form",
+      "vital:interactionState": "dialog_open_then_clicked",
+      "vital:reportedStandardsReferences": [
+        "wcag2a",
+        "wcag412"
+      ],
+      "vital:nativeImpact": "critical",
+      "vital:samplingRate": 1,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false,
+      "vital:htmlEvidenceAvailable": true
+    },
+    {
+      "@id": "urn:vital-core:assertion:e988cfe66b39ab3d02a9fc40c0ccce184bd4055f5051aeaca910c6d1405869d5",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:axe:4.14.1"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/form"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:axe:button-name"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:e988cfe66b39ab3d02a9fc40c0ccce184bd4055f5051aeaca910c6d1405869d5:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:failed"
+        },
+        "dct:date": {
+          "@value": "2026-01-02T03:04:05.000Z",
+          "@type": "xsd:dateTime"
+        },
+        "earl:info": "Buttons must have discernible text",
+        "earl:pointer": {
+          "@id": "urn:vital-core:assertion:e988cfe66b39ab3d02a9fc40c0ccce184bd4055f5051aeaca910c6d1405869d5:pointer",
+          "@type": [
+            "ptr:Pointer",
+            "ptr:CSSSelectorPointer"
+          ],
+          "ptr:reference": {
+            "@id": "https://example.invalid/form"
+          },
+          "ptr:expression": "#cancel",
+          "vital:locatorType": "css",
+          "vital:nativeLocatorField": "target",
+          "vital:resolution": "ambiguous",
+          "vital:resolutionMethod": "css",
+          "vital:resolutionConfidence": "none",
+          "vital:ambiguity": "selector-matched-2-elements"
+        }
+      },
+      "vital:sourceObservationKey": "8d269657c4e383f230f1e8882dabe801d7a2c1b883dfaf54f06c0f3f3565d01e",
+      "vital:sourceType": "page-example",
+      "vital:scope": "element",
+      "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/violations/button-name/examples/1",
+      "vital:pageId": "fixture-form",
+      "vital:runId": "synthetic-run-a",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-065698ef",
+      "vital:occurrenceId": "VO-41855e4d",
+      "vital:patternId": "VS-e7298c00",
+      "vital:findingRef": "VFR-9fd1b5d4",
+      "vital:patternFingerprint": "9445227c732e012edb2cfe692d91908c3a83c39616d0d2ce63019313fe59e21a",
+      "vital:patternDisplayId": "A11Y-PAT-9445227C732E",
+      "vital:occurrenceFingerprint": "b96d6459c71f687d1e4a5c9827f4bc59f05df86414c00d50c8a006b20c1581cc",
+      "vital:occurrenceDisplayId": "A11Y-OCC-B96D6459C71F",
+      "vital:nativeRuleId": "button-name",
+      "vital:ruleTitle": "Buttons must have discernible text",
+      "vital:documentationUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name",
+      "vital:messageSource": "engine-rule-help",
+      "vital:locatorType": "css",
+      "vital:nativeLocatorField": "target",
+      "vital:resolution": "ambiguous",
+      "vital:resolutionMethod": "css",
+      "vital:resolutionConfidence": "none",
+      "vital:ambiguity": "selector-matched-2-elements",
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "light",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:consentState": "dialog_open_then_clicked",
+      "vital:contextKey": "chromium|1280x800|light|none|no-preference|en|dialog_open_then_clicked",
+      "vital:finalUrl": "https://example.invalid/form",
+      "vital:interactionState": "dialog_open_then_clicked",
+      "vital:reportedStandardsReferences": [
+        "wcag2a",
+        "wcag412"
+      ],
+      "vital:nativeImpact": "critical",
+      "vital:samplingRate": 1,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false,
+      "vital:htmlEvidenceAvailable": true
+    },
+    {
+      "@id": "urn:vital-core:assertion:2dc66f4179ecd9495ff331810812193ab53b0faa8c921821ae9403157c4223da",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:axe:4.14.1"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/form"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:axe:button-name"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:2dc66f4179ecd9495ff331810812193ab53b0faa8c921821ae9403157c4223da:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:failed"
+        },
+        "dct:date": {
+          "@value": "2026-01-02T03:04:05.000Z",
+          "@type": "xsd:dateTime"
+        },
+        "earl:info": "Buttons must have discernible text",
+        "earl:pointer": {
+          "@id": "urn:vital-core:assertion:2dc66f4179ecd9495ff331810812193ab53b0faa8c921821ae9403157c4223da:pointer",
+          "@type": [
+            "ptr:Pointer",
+            "ptr:CSSSelectorPointer"
+          ],
+          "ptr:reference": {
+            "@id": "https://example.invalid/form"
+          },
+          "ptr:expression": "#third",
+          "vital:locatorType": "css",
+          "vital:nativeLocatorField": "target",
+          "vital:resolution": "unverified",
+          "vital:resolutionMethod": "none",
+          "vital:resolutionConfidence": "none",
+          "vital:ambiguity": "no-stored-element-evidence"
+        }
+      },
+      "vital:sourceObservationKey": "e3716a920a797c5dc36edef26e05c13b4fbc16e54852c3620a8096dd13bea9a4",
+      "vital:sourceType": "page-example",
+      "vital:scope": "element",
+      "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/violations/button-name/examples/2",
+      "vital:pageId": "fixture-form",
+      "vital:runId": "synthetic-run-a",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-f931e0d5",
+      "vital:occurrenceId": "VO-890cf565",
+      "vital:patternId": "VS-e7298c00",
+      "vital:findingRef": "VFR-9fd1b5d4",
+      "vital:patternFingerprint": "680b9d48d72178807f9d0cc9b354d40ebf904b893e500e7a45325f84d4c5fbc2",
+      "vital:patternDisplayId": "A11Y-PAT-680B9D48D721",
+      "vital:occurrenceFingerprint": "460130560c3a9a8bc5f5a431f9ea0c01da6e5693b1a3e4f282a7c2a309d1d593",
+      "vital:occurrenceDisplayId": "A11Y-OCC-460130560C3A",
+      "vital:nativeRuleId": "button-name",
+      "vital:ruleTitle": "Buttons must have discernible text",
+      "vital:documentationUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name",
+      "vital:messageSource": "engine-rule-help",
+      "vital:locatorType": "css",
+      "vital:nativeLocatorField": "target",
+      "vital:resolution": "unverified",
+      "vital:resolutionMethod": "none",
+      "vital:resolutionConfidence": "none",
+      "vital:ambiguity": "no-stored-element-evidence",
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "light",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:consentState": "dialog_open_then_clicked",
+      "vital:contextKey": "chromium|1280x800|light|none|no-preference|en|dialog_open_then_clicked",
+      "vital:finalUrl": "https://example.invalid/form",
+      "vital:interactionState": "dialog_open_then_clicked",
+      "vital:reportedStandardsReferences": [
+        "wcag2a",
+        "wcag412"
+      ],
+      "vital:nativeImpact": "critical",
+      "vital:samplingRate": 1,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false,
+      "vital:htmlEvidenceAvailable": true
+    },
+    {
+      "@id": "urn:vital-core:assertion:cdc5f22c3b193e315546447fc6a9bec0eb5c05f54cacab5963608af86c51936c",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:axe:4.14.1"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/form"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:axe:image-alt"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:cdc5f22c3b193e315546447fc6a9bec0eb5c05f54cacab5963608af86c51936c:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:failed"
+        },
+        "dct:date": {
+          "@value": "2026-01-02T03:04:05.000Z",
+          "@type": "xsd:dateTime"
+        },
+        "earl:info": "Images must have alternative text",
+        "earl:pointer": {
+          "@id": "urn:vital-core:assertion:cdc5f22c3b193e315546447fc6a9bec0eb5c05f54cacab5963608af86c51936c:pointer",
+          "@type": [
+            "ptr:Pointer",
+            "ptr:CSSSelectorPointer"
+          ],
+          "ptr:reference": {
+            "@id": "https://example.invalid/form"
+          },
+          "ptr:expression": "img.hero",
+          "vital:locatorType": "css",
+          "vital:nativeLocatorField": "target",
+          "vital:resolution": "resolved",
+          "vital:resolutionMethod": "css",
+          "vital:resolutionConfidence": "high",
+          "vital:resolvedTargetId": "urn:vital-core:target:7006c6de9f34f41ef2d39101"
+        }
+      },
+      "vital:sourceObservationKey": "4eb136748ea6172a1626de9fa12c7e7461e03297ec3be2e452e67496ebf0b412",
+      "vital:sourceType": "page-example",
+      "vital:scope": "element",
+      "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/violations/image-alt/examples/0",
+      "vital:pageId": "fixture-form",
+      "vital:runId": "synthetic-run-a",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-eb7eee44",
+      "vital:occurrenceId": "VO-311247ac",
+      "vital:patternId": "VS-9074b4dd",
+      "vital:findingRef": "VFR-1be51058",
+      "vital:patternFingerprint": "f7290140e02538469d6efab136bcfa4b8c028f56d384fb334e617ee386902ec7",
+      "vital:patternDisplayId": "A11Y-PAT-F7290140E025",
+      "vital:occurrenceFingerprint": "9ffdec7c0b4ad82ba5d4a4c8e6de4abfd1a041c210f21fad088f1997658289a2",
+      "vital:occurrenceDisplayId": "A11Y-OCC-9FFDEC7C0B4A",
+      "vital:nativeRuleId": "image-alt",
+      "vital:ruleTitle": "Images must have alternative text",
+      "vital:documentationUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt",
+      "vital:messageSource": "engine-rule-help",
+      "vital:locatorType": "css",
+      "vital:nativeLocatorField": "target",
+      "vital:resolution": "resolved",
+      "vital:resolutionMethod": "css",
+      "vital:resolutionConfidence": "high",
+      "vital:resolvedTargetId": "urn:vital-core:target:7006c6de9f34f41ef2d39101",
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "light",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:consentState": "dialog_open_then_clicked",
+      "vital:contextKey": "chromium|1280x800|light|none|no-preference|en|dialog_open_then_clicked",
+      "vital:finalUrl": "https://example.invalid/form",
+      "vital:interactionState": "dialog_open_then_clicked",
+      "vital:reportedStandardsReferences": [
+        "wcag2a",
+        "wcag111"
+      ],
+      "vital:nativeImpact": "critical",
+      "vital:samplingRate": 1,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false,
+      "vital:htmlEvidenceAvailable": true
+    },
+    {
+      "@id": "urn:vital-core:assertion:a0e5dc9512ccafd56e5084e6aed6fd8488dd7f614e6695d7a5b59dc654370333",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:axe:4.14.1"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/form"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:axe:label"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:a0e5dc9512ccafd56e5084e6aed6fd8488dd7f614e6695d7a5b59dc654370333:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:passed"
+        },
+        "dct:date": {
+          "@value": "2026-01-02T03:04:05.000Z",
+          "@type": "xsd:dateTime"
+        },
+        "earl:info": "Synthetic explicit pass: form element has an accessible label.",
+        "earl:pointer": {
+          "@id": "urn:vital-core:assertion:a0e5dc9512ccafd56e5084e6aed6fd8488dd7f614e6695d7a5b59dc654370333:pointer",
+          "@type": [
+            "ptr:Pointer",
+            "ptr:CSSSelectorPointer"
+          ],
+          "ptr:reference": {
+            "@id": "https://example.invalid/form"
+          },
+          "ptr:expression": "#email",
+          "vital:locatorType": "css",
+          "vital:nativeLocatorField": "selector",
+          "vital:resolution": "resolved",
+          "vital:resolutionMethod": "css",
+          "vital:resolutionConfidence": "high",
+          "vital:resolvedTargetId": "dom:fixture-form:email",
+          "vital:targetCandidates": [
+            "dom:fixture-form:email"
+          ]
+        }
+      },
+      "vital:sourceObservationKey": "a39883e812b3b3fe12d72266c3307bef160b185ad7f921477f8846fb282692a6",
+      "vital:sourceType": "explicit-outcome",
+      "vital:scope": "element",
+      "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/explicitOutcomes/0",
+      "vital:pageId": "fixture-form",
+      "vital:runId": "synthetic-run-a",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-03295ad8",
+      "vital:occurrenceId": "VO-08719667",
+      "vital:patternId": "VS-fafffee0",
+      "vital:findingRef": "VFR-020c1e15",
+      "vital:patternFingerprint": "b948d855f849f127caf26fd817ec85828b7275d8e97f576a58bcc10b49f7dbe7",
+      "vital:patternDisplayId": "A11Y-PAT-B948D855F849",
+      "vital:occurrenceFingerprint": "4caa69bc6a932d10bc1186992c99a47922b0669c93774c6010907a6659a85baa",
+      "vital:occurrenceDisplayId": "A11Y-OCC-4CAA69BC6A93",
+      "vital:nativeRuleId": "label",
+      "vital:ruleTitle": "label",
+      "vital:messageSource": "explicit-outcome",
+      "vital:locatorType": "css",
+      "vital:nativeLocatorField": "selector",
+      "vital:resolution": "resolved",
+      "vital:resolutionMethod": "css",
+      "vital:resolutionConfidence": "high",
+      "vital:resolvedTargetId": "dom:fixture-form:email",
+      "vital:targetCandidates": [
+        "dom:fixture-form:email"
+      ],
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "light",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:consentState": "dialog_open_then_clicked",
+      "vital:contextKey": "chromium|1280x800|light|none|no-preference|en|dialog_open_then_clicked",
+      "vital:finalUrl": "https://example.invalid/form",
+      "vital:interactionState": "dialog_open_then_clicked",
+      "vital:samplingRate": 1,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false
+    },
+    {
+      "@id": "urn:vital-core:assertion:22b00e1728c690d887d150acd660a434c5cf19100424128582c764adf9887228",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:axe:4.14.1"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/form"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:axe:color-contrast"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:22b00e1728c690d887d150acd660a434c5cf19100424128582c764adf9887228:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:cantTell"
+        },
+        "dct:date": {
+          "@value": "2026-01-02T03:04:05.000Z",
+          "@type": "xsd:dateTime"
+        },
+        "earl:info": "Synthetic explicit cantTell: overlapping background could not be determined.",
+        "earl:pointer": {
+          "@id": "urn:vital-core:assertion:22b00e1728c690d887d150acd660a434c5cf19100424128582c764adf9887228:pointer",
+          "@type": [
+            "ptr:Pointer",
+            "ptr:CSSSelectorPointer"
+          ],
+          "ptr:reference": {
+            "@id": "https://example.invalid/form"
+          },
+          "ptr:expression": ".muted",
+          "vital:locatorType": "css",
+          "vital:nativeLocatorField": "selector",
+          "vital:resolution": "ambiguous",
+          "vital:resolutionMethod": "css",
+          "vital:resolutionConfidence": "none",
+          "vital:ambiguity": "selector-matched-2-elements"
+        }
+      },
+      "vital:sourceObservationKey": "97752e340bb084a7c2c342cf47da4fb80fa80ceafb5c82a77afc06e3f6e68b53",
+      "vital:sourceType": "explicit-outcome",
+      "vital:scope": "element",
+      "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/explicitOutcomes/1",
+      "vital:pageId": "fixture-form",
+      "vital:runId": "synthetic-run-a",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-4a3d1032",
+      "vital:occurrenceId": "VO-80351912",
+      "vital:patternId": "VS-be8d563e",
+      "vital:findingRef": "VFR-507e4226",
+      "vital:patternFingerprint": "11dbbdc7573b76f380f61feef14ab5764d9ef3b5107a756b45d1fdde000a9921",
+      "vital:patternDisplayId": "A11Y-PAT-11DBBDC7573B",
+      "vital:occurrenceFingerprint": "dbd4e8ef3b597bbf0aa75861fecc79091083d88ca6659651577dfbd1e15cfee8",
+      "vital:occurrenceDisplayId": "A11Y-OCC-DBD4E8EF3B59",
+      "vital:nativeRuleId": "color-contrast",
+      "vital:ruleTitle": "color-contrast",
+      "vital:messageSource": "explicit-outcome",
+      "vital:locatorType": "css",
+      "vital:nativeLocatorField": "selector",
+      "vital:resolution": "ambiguous",
+      "vital:resolutionMethod": "css",
+      "vital:resolutionConfidence": "none",
+      "vital:ambiguity": "selector-matched-2-elements",
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "light",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:consentState": "dialog_open_then_clicked",
+      "vital:contextKey": "chromium|1280x800|light|none|no-preference|en|dialog_open_then_clicked",
+      "vital:finalUrl": "https://example.invalid/form",
+      "vital:interactionState": "dialog_open_then_clicked",
+      "vital:samplingRate": 1,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false
+    },
+    {
+      "@id": "urn:vital-core:assertion:2fe56c58a62c1faa0ae76835ba638bb1c5c07379133ee2a45626167138e515ee",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:axe:4.14.1"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/form"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:axe:video-caption"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:2fe56c58a62c1faa0ae76835ba638bb1c5c07379133ee2a45626167138e515ee:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:inapplicable"
+        },
+        "dct:date": {
+          "@value": "2026-01-02T03:04:05.000Z",
+          "@type": "xsd:dateTime"
+        },
+        "earl:info": "Synthetic explicit inapplicable: no video elements on this page."
+      },
+      "vital:sourceObservationKey": "36430277a4f96b025153b1befc22b4cbf7d41da552b5a57d719be2f28f1e4505",
+      "vital:sourceType": "explicit-outcome",
+      "vital:scope": "page",
+      "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/explicitOutcomes/2",
+      "vital:pageId": "fixture-form",
+      "vital:runId": "synthetic-run-a",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-284c2bbe",
+      "vital:occurrenceId": "VO-c738c269",
+      "vital:patternId": "VS-05503a0f",
+      "vital:findingRef": "VFR-14f8fb8e",
+      "vital:patternFingerprint": "7d1dbebe40dd67eb02fb65a62ef15ae7414f2ba0bb1255e216639eadbacc57da",
+      "vital:patternDisplayId": "A11Y-PAT-7D1DBEBE40DD",
+      "vital:occurrenceFingerprint": "21c47646bf947b8ceb424add796b8e3e6f31db645bd997e4701d4d96e524bb48",
+      "vital:occurrenceDisplayId": "A11Y-OCC-21C47646BF94",
+      "vital:nativeRuleId": "video-caption",
+      "vital:ruleTitle": "video-caption",
+      "vital:messageSource": "explicit-outcome",
+      "vital:locatorType": "none",
+      "vital:resolution": "unresolved",
+      "vital:resolutionMethod": "none",
+      "vital:resolutionConfidence": "none",
+      "vital:ambiguity": "unresolved",
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "light",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:consentState": "dialog_open_then_clicked",
+      "vital:contextKey": "chromium|1280x800|light|none|no-preference|en|dialog_open_then_clicked",
+      "vital:finalUrl": "https://example.invalid/form",
+      "vital:interactionState": "dialog_open_then_clicked",
+      "vital:samplingRate": 1,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false
+    },
+    {
+      "@id": "urn:vital-core:assertion:81d9d355778185bcde748bc92f04c0f0513c337c749b893ad14d9307db7cc925",
+      "@type": "earl:Assertion",
+      "earl:assertedBy": {
+        "@id": "urn:vital-core:tool:axe:4.14.1"
+      },
+      "earl:subject": {
+        "@id": "https://example.invalid/form"
+      },
+      "earl:test": {
+        "@id": "urn:vital-core:test:axe:target-size"
+      },
+      "earl:mode": {
+        "@id": "earl:automatic"
+      },
+      "earl:result": {
+        "@id": "urn:vital-core:assertion:81d9d355778185bcde748bc92f04c0f0513c337c749b893ad14d9307db7cc925:result",
+        "@type": "earl:TestResult",
+        "earl:outcome": {
+          "@id": "earl:untested"
+        },
+        "dct:date": {
+          "@value": "2026-01-02T03:04:05.000Z",
+          "@type": "xsd:dateTime"
+        },
+        "earl:info": "Synthetic explicit untested: rule was intentionally not executed in this fixture."
+      },
+      "vital:sourceObservationKey": "dc6af6ba4a8720e1ed162c61938198486116f8378c84d5e7c74a872339f825e2",
+      "vital:sourceType": "explicit-outcome",
+      "vital:scope": "page",
+      "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/explicitOutcomes/3",
+      "vital:pageId": "fixture-form",
+      "vital:runId": "synthetic-run-a",
+      "vital:week": "2026-W02",
+      "vital:observationId": "VOB-8ee3b59a",
+      "vital:occurrenceId": "VO-81900096",
+      "vital:patternId": "VS-94b1f0a7",
+      "vital:findingRef": "VFR-5a1dd13e",
+      "vital:patternFingerprint": "7dbe1344f45164deeeef4fa143e03c2b829642e07c15ce52efd2eb05e2e2920c",
+      "vital:patternDisplayId": "A11Y-PAT-7DBE1344F451",
+      "vital:occurrenceFingerprint": "e84b54d387c4163638f077a8039a5bb417759743d8c3283e26e0ff75e955b026",
+      "vital:occurrenceDisplayId": "A11Y-OCC-E84B54D387C4",
+      "vital:nativeRuleId": "target-size",
+      "vital:ruleTitle": "target-size",
+      "vital:messageSource": "explicit-outcome",
+      "vital:locatorType": "none",
+      "vital:resolution": "unresolved",
+      "vital:resolutionMethod": "none",
+      "vital:resolutionConfidence": "none",
+      "vital:ambiguity": "unresolved",
+      "vital:browser": "chromium",
+      "vital:viewport": "1280x800",
+      "vital:colorScheme": "light",
+      "vital:forcedColors": "none",
+      "vital:reducedMotion": "no-preference",
+      "vital:locale": "en",
+      "vital:userAgent": "vital-scans-fixture/1",
+      "vital:consentState": "dialog_open_then_clicked",
+      "vital:contextKey": "chromium|1280x800|light|none|no-preference|en|dialog_open_then_clicked",
+      "vital:finalUrl": "https://example.invalid/form",
+      "vital:interactionState": "dialog_open_then_clicked",
+      "vital:samplingRate": 1,
+      "vital:samplingWeek": "2026-W02",
+      "vital:findingStatus": "reported",
+      "vital:findingEvidenceStatus": "automated-indicator",
+      "vital:confirmed": false
+    },
+    {
+      "@id": "urn:vital-core:tool:axe:4.14.1",
+      "@type": [
+        "earl:Software",
+        "earl:Assertor"
+      ],
+      "dct:title": "axe-core",
+      "doap:name": "axe-core",
+      "dct:hasVersion": "4.14.1",
+      "vital:engineId": "axe",
+      "vital:versionKnown": true,
+      "vital:collectedBy": "Vital Core"
+    },
+    {
+      "@id": "urn:vital-core:tool:alfa:0.117.0",
+      "@type": [
+        "earl:Software",
+        "earl:Assertor"
+      ],
+      "dct:title": "Alfa",
+      "doap:name": "Siteimprove Alfa",
+      "dct:hasVersion": "0.117.0",
+      "vital:engineId": "alfa",
+      "vital:versionKnown": true,
+      "vital:collectedBy": "Vital Core"
+    },
+    {
+      "@id": "urn:vital-core:test:axe:button-name",
+      "@type": [
+        "earl:TestCriterion",
+        "earl:TestCase"
+      ],
+      "dct:title": "axe: button-name",
+      "dct:description": "Buttons must have discernible text",
+      "vital:engineId": "axe",
+      "vital:nativeRuleId": "button-name",
+      "vital:documentationUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name",
+      "vital:reportedStandardsReferences": [
+        "wcag2a",
+        "wcag412"
+      ],
+      "vital:wcagSuccessCriteria": [
+        "4.1.2"
+      ],
+      "vital:actRuleIds": [
+        "97a4e1",
+        "m6b1q3"
+      ],
+      "vital:actMappings": [
+        {
+          "@id": "urn:vital-core:act-rule:97a4e1",
+          "@type": "vital:ActRuleMapping",
+          "dct:title": "ACT rule 97a4e1",
+          "vital:actRuleId": "97a4e1",
+          "vital:actRuleUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/97a4e1/",
+          "vital:mappingSource": "src/data/act-mapping.json",
+          "vital:mappingGeneratedAt": "2026-06-01T13:32:19.648Z",
+          "vital:mappingStatus": "registry-listed",
+          "vital:mappingVerification": "source-derived-unverified",
+          "vital:mappingObservedEngineVersion": "4.14.1",
+          "vital:versionAlignment": "unverified",
+          "vital:equivalenceAsserted": false
+        },
+        {
+          "@id": "urn:vital-core:act-rule:m6b1q3",
+          "@type": "vital:ActRuleMapping",
+          "dct:title": "ACT rule m6b1q3",
+          "vital:actRuleId": "m6b1q3",
+          "vital:actRuleUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/m6b1q3/",
+          "vital:mappingSource": "src/data/act-mapping.json",
+          "vital:mappingGeneratedAt": "2026-06-01T13:32:19.648Z",
+          "vital:mappingStatus": "registry-listed",
+          "vital:mappingVerification": "source-derived-unverified",
+          "vital:mappingObservedEngineVersion": "4.14.1",
+          "vital:versionAlignment": "unverified",
+          "vital:equivalenceAsserted": false
+        }
+      ],
+      "vital:wcagMappings": [
+        {
+          "@id": "urn:vital-core:wcag:2.0:4.1.2",
+          "@type": "vital:WcagCriterionMapping",
+          "vital:wcagSc": "4.1.2",
+          "dct:title": "Name, Role, Value",
+          "vital:level": "A",
+          "vital:wcagVersion": "2.0",
+          "vital:mappingSource": "axe-core rule tags",
+          "vital:mappingStatus": "reported-by-engine",
+          "vital:mappingVerification": "engine-reported-unverified",
+          "vital:mappingObservedEngineVersion": "4.14.1",
+          "vital:versionAlignment": "unverified",
+          "vital:equivalenceAsserted": false
+        }
+      ],
+      "vital:observedEngineVersions": [
+        "4.14.1"
+      ]
+    },
+    {
+      "@id": "urn:vital-core:test:alfa:sia-r12",
+      "@type": [
+        "earl:TestCriterion",
+        "earl:TestCase"
+      ],
+      "dct:title": "alfa: sia-r12",
+      "dct:description": "Button has accessible name",
+      "vital:engineId": "alfa",
+      "vital:nativeRuleId": "sia-r12",
+      "vital:documentationUrl": "https://alfa.siteimprove.com/rules/sia-r12",
+      "vital:wcagSuccessCriteria": [
+        "4.1.2"
+      ],
+      "vital:actRuleIds": [
+        "97a4e1"
+      ],
+      "vital:actMappings": [
+        {
+          "@id": "urn:vital-core:act-rule:97a4e1",
+          "@type": "vital:ActRuleMapping",
+          "dct:title": "ACT rule 97a4e1",
+          "vital:actRuleId": "97a4e1",
+          "vital:actRuleUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/97a4e1/",
+          "vital:mappingSource": "src/data/act-mapping.json",
+          "vital:mappingGeneratedAt": "2026-06-01T13:32:19.648Z",
+          "vital:mappingStatus": "registry-listed",
+          "vital:mappingVerification": "source-derived-unverified",
+          "vital:mappingObservedEngineVersion": "0.117.0",
+          "vital:versionAlignment": "unverified",
+          "vital:equivalenceAsserted": false
+        }
+      ],
+      "vital:wcagMappings": [
+        {
+          "@id": "urn:vital-core:wcag:2.0:4.1.2",
+          "@type": "vital:WcagCriterionMapping",
+          "vital:wcagSc": "4.1.2",
+          "dct:title": "Name, Role, Value",
+          "vital:level": "A",
+          "vital:wcagVersion": "2.0",
+          "vital:mappingSource": "src/data/alfa-wcag-rules.json",
+          "vital:mappingStatus": "derived-metadata",
+          "vital:mappingVerification": "registry-derived-unverified",
+          "vital:mappingObservedEngineVersion": "0.117.0",
+          "vital:versionAlignment": "unverified",
+          "vital:equivalenceAsserted": false
+        }
+      ],
+      "vital:observedEngineVersions": [
+        "0.117.0"
+      ]
+    },
+    {
+      "@id": "urn:vital-core:test:axe:image-alt",
+      "@type": [
+        "earl:TestCriterion",
+        "earl:TestCase"
+      ],
+      "dct:title": "axe: image-alt",
+      "dct:description": "Images must have alternative text",
+      "vital:engineId": "axe",
+      "vital:nativeRuleId": "image-alt",
+      "vital:documentationUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt",
+      "vital:reportedStandardsReferences": [
+        "wcag2a",
+        "wcag111"
+      ],
+      "vital:wcagSuccessCriteria": [
+        "1.1.1"
+      ],
+      "vital:actRuleIds": [
+        "23a2a8"
+      ],
+      "vital:actMappings": [
+        {
+          "@id": "urn:vital-core:act-rule:23a2a8",
+          "@type": "vital:ActRuleMapping",
+          "dct:title": "ACT rule 23a2a8",
+          "vital:actRuleId": "23a2a8",
+          "vital:actRuleUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/23a2a8/",
+          "vital:mappingSource": "src/data/act-mapping.json",
+          "vital:mappingGeneratedAt": "2026-06-01T13:32:19.648Z",
+          "vital:mappingStatus": "registry-listed",
+          "vital:mappingVerification": "source-derived-unverified",
+          "vital:mappingObservedEngineVersion": "4.14.1",
+          "vital:versionAlignment": "unverified",
+          "vital:equivalenceAsserted": false
+        }
+      ],
+      "vital:wcagMappings": [
+        {
+          "@id": "urn:vital-core:wcag:2.0:1.1.1",
+          "@type": "vital:WcagCriterionMapping",
+          "vital:wcagSc": "1.1.1",
+          "dct:title": "Non-text Content",
+          "vital:level": "A",
+          "vital:wcagVersion": "2.0",
+          "vital:mappingSource": "axe-core rule tags",
+          "vital:mappingStatus": "reported-by-engine",
+          "vital:mappingVerification": "engine-reported-unverified",
+          "vital:mappingObservedEngineVersion": "4.14.1",
+          "vital:versionAlignment": "unverified",
+          "vital:equivalenceAsserted": false
+        }
+      ],
+      "vital:observedEngineVersions": [
+        "4.14.1"
+      ]
+    },
+    {
+      "@id": "urn:vital-core:test:axe:label",
+      "@type": [
+        "earl:TestCriterion",
+        "earl:TestCase"
+      ],
+      "dct:title": "axe: label",
+      "dct:description": "label",
+      "vital:engineId": "axe",
+      "vital:nativeRuleId": "label",
+      "vital:wcagSuccessCriteria": [
+        "4.1.2"
+      ],
+      "vital:wcagMappings": [
+        {
+          "@id": "urn:vital-core:wcag:2.0:4.1.2",
+          "@type": "vital:WcagCriterionMapping",
+          "vital:wcagSc": "4.1.2",
+          "dct:title": "Name, Role, Value",
+          "vital:level": "A",
+          "vital:wcagVersion": "2.0",
+          "vital:mappingSource": "axe-core rule tags",
+          "vital:mappingStatus": "reported-by-engine",
+          "vital:mappingVerification": "engine-reported-unverified",
+          "vital:mappingObservedEngineVersion": "4.14.1",
+          "vital:versionAlignment": "unverified",
+          "vital:equivalenceAsserted": false
+        }
+      ],
+      "vital:observedEngineVersions": [
+        "4.14.1"
+      ]
+    },
+    {
+      "@id": "urn:vital-core:test:axe:color-contrast",
+      "@type": [
+        "earl:TestCriterion",
+        "earl:TestCase"
+      ],
+      "dct:title": "axe: color-contrast",
+      "dct:description": "color-contrast",
+      "vital:engineId": "axe",
+      "vital:nativeRuleId": "color-contrast",
+      "vital:wcagSuccessCriteria": [
+        "1.4.3"
+      ],
+      "vital:wcagMappings": [
+        {
+          "@id": "urn:vital-core:wcag:2.0:1.4.3",
+          "@type": "vital:WcagCriterionMapping",
+          "vital:wcagSc": "1.4.3",
+          "dct:title": "Contrast (Minimum)",
+          "vital:level": "AA",
+          "vital:wcagVersion": "2.0",
+          "vital:mappingSource": "axe-core rule tags",
+          "vital:mappingStatus": "reported-by-engine",
+          "vital:mappingVerification": "engine-reported-unverified",
+          "vital:mappingObservedEngineVersion": "4.14.1",
+          "vital:versionAlignment": "unverified",
+          "vital:equivalenceAsserted": false
+        }
+      ],
+      "vital:observedEngineVersions": [
+        "4.14.1"
+      ]
+    },
+    {
+      "@id": "urn:vital-core:test:axe:video-caption",
+      "@type": [
+        "earl:TestCriterion",
+        "earl:TestCase"
+      ],
+      "dct:title": "axe: video-caption",
+      "dct:description": "video-caption",
+      "vital:engineId": "axe",
+      "vital:nativeRuleId": "video-caption",
+      "vital:observedEngineVersions": [
+        "4.14.1"
+      ]
+    },
+    {
+      "@id": "urn:vital-core:test:axe:target-size",
+      "@type": [
+        "earl:TestCriterion",
+        "earl:TestCase"
+      ],
+      "dct:title": "axe: target-size",
+      "dct:description": "target-size",
+      "vital:engineId": "axe",
+      "vital:nativeRuleId": "target-size",
+      "vital:observedEngineVersions": [
+        "4.14.1"
+      ]
+    }
+  ]
+}

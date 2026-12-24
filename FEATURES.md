@@ -144,6 +144,12 @@ not an implementation and grouping is not ownership.
   `wcag-em`. The WCAG-EM output records scope, the non-representative weekly
   sample, methods, every A/AA outcome as failure or not-evaluated, step status
   and limitations. See [`docs-internal/WCAG-EM.md`](docs-internal/WCAG-EM.md).
+- The opt-in **EARL 1.0 JSON-LD export** (issue #401) writes at most one
+  pinned target/week as `earl.jsonld` plus `earl-coverage.json`, with a static
+  download link when present. It exports only explicit engine observations,
+  records source-cap and sampling limits, keeps ALFA serialized targets
+  unresolved, and is not a conformance claim or a default scan change. See
+  [`docs-internal/EARL-EXPORT.md`](docs-internal/EARL-EXPORT.md).
 
 ### Finding Explorer filters
 

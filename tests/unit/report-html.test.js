@@ -1712,3 +1712,33 @@ test('renderDomainReport shows matched-page deltas and marks a non-comparable en
   const withoutComparison = renderDomainReport(target, { ...prev, week: '2026-W25' }, prev, null, [prev, { ...prev, week: '2026-W25' }], [], { byRule: {}, bugsAll: null });
   assert.match(withoutComparison, /Not comparable: no matched-page comparison was recorded for this week/);
 });
+
+test('accessibility page links the opt-in EARL 1.0 export without requiring JavaScript', () => {
+  const target = { key: 'example.org', domain: 'example.org' };
+  const summary = {
+    week: '2026-W02', pagesScanned: 2, pagesAudited: 2,
+    axe: { version: '4.14.0', pagesScanned: 2, rules: {} },
+    alfa: { version: '0.117.0', pagesScanned: 1, rules: {} },
+  };
+  const html = renderAccessibilityPage(target, summary, [], { byRule: {}, bugsAll: null }, {
+    keyPages: [],
+    earlExport: { jsonld: 'earl.jsonld', coverage: 'earl-coverage.json', status: 'partial', assertionCount: 10 },
+  });
+  assert.match(html, /href="earl\.jsonld" download>Download EARL 1\.0 JSON-LD</);
+  assert.match(html, /href="earl-coverage\.json" download>Download the coverage manifest</);
+  assert.match(html, /not a conformance claim/);
+  assert.match(html, /10 explicit observation assertion/);
+  assert.match(html, /Coverage status: partial/);
+  assert.match(html, /an absent result is not a pass/);
+
+  const without = renderAccessibilityPage(target, summary, [], { byRule: {}, bugsAll: null }, { keyPages: [] });
+  assert.doesNotMatch(without, /Download EARL 1\.0 JSON-LD/);
+  assert.doesNotMatch(without, /coverage manifest/);
+
+  const failed = renderAccessibilityPage(target, summary, [], { byRule: {}, bugsAll: null }, {
+    keyPages: [], earlExport: { failed: true },
+  });
+  assert.match(failed, /EARL export failed for this week/);
+  assert.match(failed, /normal report is unaffected/);
+  assert.doesNotMatch(failed, /href="earl\.jsonld"/);
+});

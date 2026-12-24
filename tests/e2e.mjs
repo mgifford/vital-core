@@ -983,6 +983,25 @@ try {
   assert(!fs.existsSync(docs('api', 'v1', 'localhost', 'url-index.json')) && (!fs.existsSync(docs('url-lookup.html')) || !read('url-lookup.html').includes('localhost')), 'unlisted: the URL lookup does not offer it');
   assert(!run('src/issue-comment.js', [], '2026-W24').includes('localhost: 2026-W24'), 'unlisted: the weekly issue comment leaves it out');
 
+  // --- Opt-in EARL 1.0 JSON-LD export (issue #401) is off unless a target asks.
+  assert(!fs.existsSync(docs('reports', 'localhost', '2026-W24', 'earl.jsonld')), 'earl off: no earl.jsonld is written');
+  assert(!read('reports', 'localhost', '2026-W24', 'accessible.html').includes('Download EARL 1.0 JSON-LD'), 'earl off: the report does not link an export');
+  const dataBeforeEarl = snapshotData();
+  fs.writeFileSync(cfgPath, fs.readFileSync(cfgPath, 'utf8').replace('  - domain: localhost\n', '  - domain: localhost\n    earl_export: true\n'));
+  run('src/aggregate.js', [], '2026-W24');
+  const earlReportDir = docs('reports', 'localhost', '2026-W24');
+  assert(fs.existsSync(path.join(earlReportDir, 'earl.jsonld')) && fs.existsSync(path.join(earlReportDir, 'earl-coverage.json')), 'earl on: earl.jsonld and earl-coverage.json are written beside the report');
+  const earlCoverage = JSON.parse(fs.readFileSync(path.join(earlReportDir, 'earl-coverage.json'), 'utf8'));
+  assert(earlCoverage.schemaVersion === 'vital-core-earl-coverage/1' && earlCoverage.counts.assertions > 0, `earl on: coverage describes a week with explicit assertions (${earlCoverage.counts.assertions})`);
+  assert(earlCoverage.reconciliation.countsReconcile === true, 'earl on: per-engine native counts reconcile with assertions, caps and aggregate-only counts');
+  const earlReport = fs.readFileSync(path.join(earlReportDir, 'accessible.html'), 'utf8');
+  assert(/href="earl\.jsonld"/.test(earlReport) && /href="earl-coverage\.json"/.test(earlReport), 'earl on: the accessibility report has static download links (no JavaScript needed)');
+  assert(/EARL 1\.0 JSON-LD evidence export/.test(earlReport) && /not a conformance claim/.test(earlReport), 'earl on: the link is labelled as an exchange export, not a conformance claim');
+  const earlGraph = JSON.parse(fs.readFileSync(path.join(earlReportDir, 'earl.jsonld'), 'utf8'));
+  assert(earlGraph['@context'].earl === 'http://www.w3.org/ns/earl#' && earlGraph['@graph'].some((node) => node['@type'] === 'earl:Assertion'), 'earl on: JSON-LD uses the official EARL vocabulary and carries assertions');
+  const dataAfterEarl = snapshotData();
+  assert(JSON.stringify(dataAfterEarl) === JSON.stringify(dataBeforeEarl), 'earl on: data/ (summaries, page records, findings history) is byte-identical to the export-off run');
+
   console.log('\nAll end-to-end checks passed.');
 } finally {
   server.kill();

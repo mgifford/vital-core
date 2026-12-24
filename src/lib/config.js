@@ -148,6 +148,9 @@ export function loadConfig(rawYaml) {
       throw new Error(`target ${t.domain}: evaluation_report must be openacr, wcag-em or both`);
     }
     t.pdfAudit = resolvePdfAudit({ ...(defaults.pdf_audit ?? {}), ...(t.pdf_audit ?? {}) }, `target ${t.domain}`);
+    // EARL export is opt-in and never changes a scan. `true` exports the
+    // latest week; `{ enabled, week, max_assertions }` pins one week.
+    t.earlExport = resolveEarlExport(t.earl_export, `target ${t.domain}`);
     // Historical screenshots are opt-in and bounded; off unless a target asks.
     t.screenshots = resolveScreenshotConfig({ ...(defaults.screenshots ?? {}), ...(t.screenshots ?? {}) }, `target ${t.domain}`);
     // Both are opt-in and data-only; a target's list replaces the global default.
@@ -172,6 +175,41 @@ export function loadConfig(rawYaml) {
 }
 
 const EVALUATION_REPORTS = ['openacr', 'wcag-em', 'both'];
+export const DEFAULT_EARL_MAX_ASSERTIONS = 10000;
+
+/**
+ * Normalize the opt-in `earl_export` setting:
+ *   false / unset       -> off
+ *   true                -> latest week of this target
+ *   { enabled, week, max_assertions }
+ */
+export function resolveEarlExport(value, where = 'config') {
+  const off = { enabled: false, week: null, maxAssertions: DEFAULT_EARL_MAX_ASSERTIONS };
+  if (value == null || value === false) return off;
+  if (value === true) return { ...off, enabled: true };
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`earl_export in ${where} must be true, false or an object.`);
+  }
+  const unknown = Object.keys(value).filter((key) => !['enabled', 'week', 'max_assertions'].includes(key));
+  if (unknown.length > 0) {
+    throw new Error(`Unknown earl_export key(s) ${unknown.join(', ')} in ${where}. Known: enabled, week, max_assertions.`);
+  }
+  if (value.enabled != null && typeof value.enabled !== 'boolean') {
+    throw new Error(`earl_export.enabled in ${where} must be true or false.`);
+  }
+  if (value.week != null && !/^\d{4}-W\d{2}$/.test(String(value.week))) {
+    throw new Error(`earl_export.week in ${where} must be an ISO week such as 2026-W23.`);
+  }
+  const max = value.max_assertions ?? DEFAULT_EARL_MAX_ASSERTIONS;
+  if (!Number.isInteger(max) || max < 1) {
+    throw new Error(`earl_export.max_assertions in ${where} must be a positive integer.`);
+  }
+  return {
+    enabled: value.enabled ?? true,
+    week: value.week != null ? String(value.week) : null,
+    maxAssertions: max,
+  };
+}
 const US_COUNTRY_NAMES = new Set(['united states', 'united states of america', 'us', 'usa']);
 
 // OpenACR is a US procurement format; elsewhere the W3C WCAG-EM report is the

@@ -1,0 +1,124 @@
+{
+  "schema": "vital-core-earl-shared-contract/1",
+  "synthetic": true,
+  "purpose": "Shared semantic fixture contract for vital-core #401 and open-scans #526. It records the common EARL outcome vocabulary and provenance conventions; it is not a scan result and must not be reused as accessibility evidence.",
+  "earlNamespace": "http://www.w3.org/ns/earl#",
+  "outcomes": {
+    "failed": "http://www.w3.org/ns/earl#failed",
+    "passed": "http://www.w3.org/ns/earl#passed",
+    "cantTell": "http://www.w3.org/ns/earl#cantTell",
+    "inapplicable": "http://www.w3.org/ns/earl#inapplicable",
+    "untested": "http://www.w3.org/ns/earl#untested"
+  },
+  "requiredAssertionProvenance": {
+    "type": "earl:Assertion",
+    "assertedBy": "an identifiable earl:Software/earl:Assertor node for the engine and observed version",
+    "subject": "the exact audited URL",
+    "test": "an identifiable native-rule test node; ACT and WCAG mappings are separate and qualified",
+    "mode": "earl:automatic",
+    "result": "an earl:TestResult with an official EARL outcome IRI and the original observation date",
+    "extension": "a project extension namespace for source references, locator state, context, fingerprints and reported/confirmed finding status"
+  },
+  "cases": [
+    {
+      "case": "explicit-failure",
+      "outcome": "failed",
+      "url": "https://example.invalid/form",
+      "engine": "axe-core",
+      "ruleId": "button-name",
+      "expect": { "assertions": 1, "pointerRequired": true }
+    },
+    {
+      "case": "explicit-pass",
+      "outcome": "passed",
+      "url": "https://example.invalid/form",
+      "engine": "axe-core",
+      "ruleId": "label",
+      "expect": { "assertions": 1 }
+    },
+    {
+      "case": "explicit-cantTell",
+      "outcome": "cantTell",
+      "url": "https://example.invalid/form",
+      "engine": "axe-core",
+      "ruleId": "color-contrast",
+      "expect": { "assertions": 1 }
+    },
+    {
+      "case": "explicit-inapplicable",
+      "outcome": "inapplicable",
+      "url": "https://example.invalid/form",
+      "engine": "axe-core",
+      "ruleId": "video-caption",
+      "expect": { "assertions": 1 }
+    },
+    {
+      "case": "explicit-untested",
+      "outcome": "untested",
+      "url": "https://example.invalid/form",
+      "engine": "axe-core",
+      "ruleId": "target-size",
+      "expect": { "assertions": 1 }
+    },
+    {
+      "case": "counts-only",
+      "outcome": "failed",
+      "url": "https://example.invalid/dialog",
+      "engine": "alfa",
+      "ruleId": "sia-r66",
+      "reported": 5,
+      "retained": 0,
+      "expect": { "assertions": 0, "sourceCapOmitted": 5 }
+    },
+    {
+      "case": "retained-3-of-10",
+      "outcome": "failed",
+      "url": "https://example.invalid/form",
+      "engine": "axe-core",
+      "ruleId": "button-name",
+      "reported": 10,
+      "retained": 3,
+      "expect": { "assertions": 3, "sourceCapOmitted": 7, "fictitiousTargets": 0 }
+    }
+  ],
+  "correspondence": {
+    "shared": [
+      "official http://www.w3.org/ns/earl# vocabulary with IRI-valued outcomes",
+      "pinned local JSON-LD context; no remote context fetch during validation",
+      "deterministic assertion ids scoped to a run and source observation",
+      "engine-specific earl:assertedBy node including the observed version",
+      "earl:subject is the exact audited URL; earl:test is the native rule, not a WCAG criterion",
+      "earl:mode earl:automatic",
+      "a project extension namespace for source evidence, locator resolution, test context, fingerprints and confirmed/reported finding status",
+      "ACT and WCAG mappings are separate qualified metadata, never equivalence assertions",
+      "counts-only summaries never become named pass assertions; coverage records cap omissions and aggregate-only counts",
+      "explicit untested is supported only when the source says so; absence does not create a test record",
+      "carried-forward assertions keep original observation dates and are excluded by default"
+    ],
+    "openScans": {
+      "issue": "https://github.com/mgifford/open-scans/issues/526",
+      "implementationReference": "https://github.com/mgifford/open-scans/pull/529",
+      "extensionNamespace": "https://mgifford.github.io/open-scans/ns/earl#",
+      "context": "scanner/data/earl-context.json",
+      "coverageSchemaVersion": "open-scans-earl-coverage/1",
+      "exportSchemaVersion": "open-scans-earl/1",
+      "fixture": "tests/fixtures/earl-export/synthetic-scan.mjs"
+    },
+    "vitalCore": {
+      "issue": "https://github.com/mgifford/vital-core/issues/401",
+      "extensionNamespace": "https://mgifford.github.io/vital-core/ns/earl#",
+      "context": "src/data/earl-context.json",
+      "coverageSchemaVersion": "vital-core-earl-coverage/1",
+      "exportSchemaVersion": "vital-core-earl/1",
+      "fixture": "tests/fixtures/earl-export/synthetic-run.json"
+    },
+    "materialDifferences": [
+      "Vital Core exports the weekly retained per-page record set (one or more runs) instead of one Open Scans scan issue artifact.",
+      "Vital Core currently has explicit per-target failure examples only; passed/cantTell/inapplicable/untested are supported by the exporter and synthetic fixture through record.explicitOutcomes but are not captured by its default adapters.",
+      "Vital Core ALFA examples are serialized node descriptions, so their locators remain unresolved and no pointer is emitted.",
+      "Vital Core has no in-memory explicit outcome sidecar and no earl-evidence.json; its coverage manifest is the companion artifact.",
+      "Vital Core's ACT table records no per-rule verification date or version alignment, so its mappings are labelled source-derived-unverified and versionAligned is unknown.",
+      "Vital Core's default assertion cap is 10000 and its source example cap is three per rule per page."
+    ]
+  }
+}

@@ -4828,6 +4828,17 @@ export function renderAccessibilityPage(target, summary, bugs, csvLinks, reporti
   if (reporting.wcagEm) {
     evaluationNotes.push(`<p class="meta"><strong>Draft automated WCAG-EM-aligned evaluation — not a conformance claim.</strong> <a href="${esc(reporting.wcagEm)}">Download WCAG-EM report</a>. It describes the weekly sample and records each criterion as failure or not evaluated. The sample is not a WCAG-EM representative sample, and manual evaluation is incomplete.</p>`);
   }
+  if (reporting.earlExport?.jsonld) {
+    const earl = reporting.earlExport;
+    const count = Number.isFinite(Number(earl.assertionCount))
+      ? `${nf(Number(earl.assertionCount))} explicit observation assertion(s)`
+      : 'explicit observation assertions';
+    const status = earl.status ? ` Coverage status: ${esc(String(earl.status))}.` : '';
+    evaluationNotes.push(`<p class="meta"><strong>EARL 1.0 JSON-LD evidence export — not a conformance claim.</strong> <a href="${esc(earl.jsonld)}" download>Download EARL 1.0 JSON-LD</a> and <a href="${esc(earl.coverage)}" download>Download the coverage manifest</a>. ${esc(count)} from the stored page records.${status} The manifest explains sampling, caps and unavailable evidence; an absent result is not a pass.</p>`);
+  }
+  if (reporting.earlExport?.failed) {
+    evaluationNotes.push(`<p class="meta"><strong>EARL export failed for this week.</strong> The normal report is unaffected and no download link is shown.</p>`);
+  }
   const acrNote = evaluationNotes.join('\n');
   const body = `
 <h1>${esc(target.domain)}: ${t('Accessibility')} — ${t('week @week', { '@week': esc(summary.week) })}</h1>

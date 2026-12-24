@@ -36,6 +36,11 @@ function shortHash(...parts) {
   return crypto.createHash('sha256').update(parts.join('|')).digest('hex').slice(0, 8);
 }
 
+/** Frozen cross-domain pattern identity for one engine rule (see AGENTS.md). */
+export function patternIdFor(engine, ruleId) {
+  return `${PREFIX}-${shortHash(engine, ruleId)}`;
+}
+
 /**
  * Stable, content-independent reference for a rule finding within a domain.
  * Deliberately not derived from the first stored example, so adding/removing a
@@ -71,7 +76,7 @@ export function buildBugReports(target, summary) {
     const wcag = resolveWcag(engine, { tags: rule.tags, ruleId });
     const wcag_category = classifyFinding(engine, { tags: rule.tags, ruleId }, wcag);
     const severity = severityFor(rule.impact ?? null, rule.pages, total);
-    const patternId = `${PREFIX}-${shortHash(engine, ruleId)}`;
+    const patternId = patternIdFor(engine, ruleId);
     const stableRef = findingRef(target, patternId);
     // `instance_id` is the historical report anchor and keeps its frozen
     // formula over the first captured instance. Displayed evidence comes from

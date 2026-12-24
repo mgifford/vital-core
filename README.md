@@ -213,7 +213,13 @@ These outputs serve different purposes.
 
 Neither output should be used as a verified conformance statement without the necessary evaluation.
 
-See [WCAG-EM and ACR documentation](docs-internal/WCAG-EM.md).
+An optional **EARL 1.0 JSON-LD exchange export** preserves explicit per-page
+engine observations, locator state and coverage limits for other tools. It is
+off by default, pins one target/week (or a historical CLI export), and is not
+a conformance claim.
+
+See [WCAG-EM and ACR documentation](docs-internal/WCAG-EM.md) and
+[EARL 1.0 JSON-LD export](docs-internal/EARL-EXPORT.md).
 
 ## Using the data
 
@@ -374,6 +380,7 @@ See [AGENTS.md](AGENTS.md) for development and evidence requirements.
 - [Accessibility Strategy](A11Y-STRATEGY.md): Accessibility direction and priorities.
 - [Finding Evidence Roadmap](docs-internal/FINDING-EVIDENCE-ROADMAP.md): Element evidence, component attribution, inspection, and reproduction.
 - [WCAG-EM and ACR](docs-internal/WCAG-EM.md): Evaluation artifact distinctions and limitations.
+- [EARL 1.0 JSON-LD export](docs-internal/EARL-EXPORT.md): Opt-in, bounded exchange of explicit accessibility observations and coverage limits.
 - [Retention Runbook](docs-internal/RETENTION-RUNBOOK.md): Data preservation, verified archives, and authorized pruning.
 - [Accessibility Statement](ACCESSIBILITY.md).
 - [Sustainability Statement](SUSTAINABILITY.md).
