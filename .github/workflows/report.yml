@@ -14,7 +14,7 @@
 #                        in config/targets.yml; pushed with VITAL_DATA_DEPLOY_KEY)
 #   3. generate comment: creates docs/comment.md
 #   4. deploy          : publishes docs/ to GitHub Pages
-#   5. post comment    : posts weekly Markdown summary to a pinned issue
+#   5. post comment    : creates or updates the bot-owned weekly report comment
 #
 # Pruning is intentionally absent. Historical detail may only be removed by
 # the manually authorized, archive-verified retention:prune command.
@@ -27,6 +27,12 @@ on:
     # saving time and 07:37 ET during standard time.
     - cron: '37 12 * * *'
   workflow_dispatch:
+    inputs:
+      dry_run_comment:
+        description: Preview the weekly report comment plan without writing it
+        required: false
+        default: false
+        type: boolean
   workflow_call:
 
 permissions:
@@ -259,48 +265,7 @@ jobs:
         run: echo "page_url=${{ steps.deploy_retry.outputs.page_url || steps.deploy.outputs.page_url }}" >> "$GITHUB_OUTPUT"
 
       - name: Post weekly summary to tracking issue
-        uses: actions/github-script@v9 # Already updated and fully functional with modern tokens
-        with:
-          script: |
-            const fs = require('fs');
-            const body = fs.readFileSync('docs/comment.md', 'utf8');
-            const title = 'Weekly scan reports';
-
-            const issues = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              creator: 'app/github-actions',
-              per_page: 100,
-            });
-
-            let issue = issues.data.find(i => i.title === title);
-
-            if (!issue) {
-              const all = await github.rest.issues.listForRepo({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                state: 'open',
-                per_page: 100,
-              });
-
-              issue = all.data.find(i => i.title === title);
-            }
-
-            if (!issue) {
-              const created = await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title,
-                body: 'Automated weekly accessibility and sustainability summaries are posted as comments here.',
-              });
-
-              issue = created.data;
-            }
-
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issue.number,
-              body,
-            });
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPORT_COMMENT_DRY_RUN: ${{ inputs.dry_run_comment || 'false' }}
+        run: node scripts/post-weekly-comment.js

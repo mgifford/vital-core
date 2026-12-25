@@ -135,6 +135,17 @@ report_base_url: "https://mgifford.github.io/vital-core"
 # hf_only (VA) targets may not set it: their data never goes to git.
 data_repo: mgifford/vital-core-data
 
+# Weekly scan summary comments. update = one bot-owned comment per ISO
+# reporting week, edited only when the rendered evidence changes; append keeps
+# the old behaviour (a new comment per report); off disables posting. `issue`
+# pins the tracking issue number; without it an open issue titled
+# `issue_title` is found, or created when missing. This is fleet-level config,
+# not a per-site setting.
+weekly_report_comment:
+  mode: update
+  issue: 118
+  issue_title: Weekly scan reports
+
 # Report languages. Each report is rendered once per listed language; the
 # `default_language` keeps the canonical (unsuffixed) file paths — e.g.
 # accessibility.html — and every other language gets a locale suffix —

@@ -1,4 +1,5 @@
 import { scanFreshness } from './week-comparison.js';
+import { reportMarker } from './report-comment.js';
 
 const ENGINE_LABELS = {
   axe: 'axe-core',
@@ -40,17 +41,6 @@ function signed(value) {
   return `${value > 0 ? '+' : ''}${fmt(value)}`;
 }
 
-function change(before, after) {
-  if (!Number.isFinite(before) || !Number.isFinite(after)) return '—';
-  return signed(after - before);
-}
-
-function list(values) {
-  if (!values?.length) return '';
-  const shown = values.slice(0, 5).map((value) => `\`${value}\``).join(', ');
-  return values.length > 5 ? `${shown} (+${values.length - 5} more)` : shown;
-}
-
 function engineLabel(engine) {
   return ENGINE_LABELS[engine] ?? engine;
 }
@@ -59,198 +49,269 @@ function versionsText(versions) {
   return versions?.length ? versions.join(', ') : 'not recorded';
 }
 
-function engineStatusLine(engine, result) {
-  const label = engineLabel(engine);
-  if (result.status === 'comparable') {
-    const version = result.current_versions?.[0] ?? 'not recorded';
-    return `- **${label}:** comparable — ${fmt(result.matched_pages)} matched page(s); engine version ${version} unchanged.`;
-  }
-  let detail = ENGINE_REASON_TEXT[result.reason] ?? result.reason ?? 'comparison unavailable';
-  if (result.reason === 'engine_version_changed') {
-    detail = `${detail} (${versionsText(result.previous_versions)} to ${versionsText(result.current_versions)})`;
-  }
-  return `- **${label}:** **not comparable** — ${detail}; ${fmt(result.matched_pages)} matched page(s) (${fmt(result.previous_completed)} completed in the previous week, ${fmt(result.current_completed)} this week).`;
-}
-
-function engineRows(engine, result) {
-  if (result.status !== 'comparable' || !result.metrics) return [];
-  const label = engine === 'axe' ? 'axe' : 'Alfa';
-  const findings = engine === 'axe' ? 'violations' : 'failures';
-  const median = result.metrics.median_findings;
-  const pages = result.metrics.pages_with_findings;
-  return [
-    [engineLabel(engine), `Median ${label} ${findings} / page`, median.previous, median.current, signed(median.delta)],
-    [engineLabel(engine), `Pages with ${label} ${findings}`, pages.previous, pages.current, signed(pages.delta)],
-  ];
-}
-
-function coverageMarkdown(comparison, { previousWeek, week }) {
-  const cov = comparison?.coverage;
-  if (!cov?.current) return '**Coverage:** not recorded this week.\n';
-  const previous = cov.previous;
-  const current = cov.current;
-  const lines = [];
-  lines.push('**Coverage (kept separate from accessibility):**');
-  lines.push('');
-  lines.push(`| Coverage | ${previousWeek ?? 'previous week'} | ${week} | Change |`);
-  lines.push('|---|---:|---:|---:|');
-  const coverageRows = [
-    ['Pages attempted', previous?.pages_attempted, current.pages_attempted],
-    ['Pages succeeded', previous?.pages_succeeded, current.pages_succeeded],
-    ['Unique pages audited', previous?.pages_audited, current.pages_audited],
-  ];
-  for (const [label, before, after] of coverageRows) {
-    if ((before == null && after == null)) continue;
-    lines.push(`| ${label} | ${fmt(before)} | ${fmt(after)} | ${change(before, after)} |`);
-  }
-  lines.push('');
-
-  const completed = [];
-  for (const engine of Object.keys(ENGINE_LABELS)) {
-    const before = previous?.engine_completed?.[engine];
-    const after = current.engine_completed?.[engine];
-    if (before == null && after == null) continue;
-    completed.push(`${engineLabel(engine)} ${fmt(before)} → ${fmt(after)}`);
-  }
-  if (completed.length) lines.push(`Engine completion (successful evaluations, previous → current): ${completed.join('; ')}.`);
-
-  const limits = [];
-  limits.push(`Blocked pages: ${fmt(previous?.blocked_pages)} → ${fmt(current.blocked_pages)}.`);
-  limits.push(`robots.txt-skipped URLs: ${fmt(previous?.robots_skipped)} → ${fmt(current.robots_skipped)}.`);
-  const skipReasons = new Set([
-    ...Object.keys(previous?.skip_reasons ?? {}),
-    ...Object.keys(current.skip_reasons ?? {}),
-  ]);
-  for (const engine of skipReasons) {
-    const reasons = new Set([
-      ...Object.keys(previous?.skip_reasons?.[engine] ?? {}),
-      ...Object.keys(current.skip_reasons?.[engine] ?? {}),
-    ]);
-    for (const reason of reasons) {
-      limits.push(`${engineLabel(engine)} skipped (${reason}): ${fmt(previous?.skip_reasons?.[engine]?.[reason] ?? 0)} → ${fmt(current.skip_reasons?.[engine]?.[reason] ?? 0)}.`);
-    }
-  }
-  const statuses = new Set([
-    ...Object.keys(previous?.error_statuses ?? {}),
-    ...Object.keys(current.error_statuses ?? {}),
-  ]);
-  for (const status of statuses) {
-    limits.push(`HTTP ${status} responses: ${fmt(previous?.error_statuses?.[status] ?? 0)} → ${fmt(current.error_statuses?.[status] ?? 0)}.`);
-  }
-  if (current.connection_error || previous?.connection_error) {
-    limits.push(`Connection error: ${current.connection_error ?? previous?.connection_error}.`);
-  }
-  lines.push(limits.join(' '));
-
-  if (cov.missing_urls) {
-    const missing = cov.missing_urls;
-    const sample = missing.sample?.length ? ` Example: ${missing.sample.map((url) => `<${url}>`).join(', ')}.` : '';
-    lines.push(`URLs with a page record in the previous week but none this week: ${fmt(missing.count)}.${sample}`);
-  } else {
-    lines.push('URLs with a page record in the previous week but none this week: not available (page detail unavailable).');
-  }
-  if (cov.new_urls != null) lines.push(`New URLs this week: ${fmt(cov.new_urls)}.`);
-  return `${lines.join('\n')}\n`;
-}
-
-function accessibilityMarkdown(summary, comparison, { previousWeek, week }) {
-  const engines = comparison?.engines;
-  if (!engines) {
-    return '**Accessibility comparison: not comparable** — no matched-page comparison was recorded for this week.\n';
-  }
-  const lines = ['**Accessibility on matched pages only**', ''];
-  for (const engine of ['axe', 'alfa']) lines.push(engineStatusLine(engine, engines[engine]));
-  lines.push('');
-
-  const rows = [...engineRows('axe', engines.axe), ...engineRows('alfa', engines.alfa)];
-  if (rows.length) {
-    lines.push(`| Matched-page metric | ${previousWeek ?? 'previous week'} | ${week} | Change |`);
-    lines.push('|---|---:|---:|---:|');
-    for (const [, label, before, after, delta] of rows) {
-      lines.push(`| ${label} | ${fmt(before)} | ${fmt(after)} | ${delta} |`);
-    }
-    lines.push('');
-  }
-
-  const comparable = ['axe', 'alfa'].filter((engine) => engines[engine].status === 'comparable');
-  if (comparable.length === 0) {
-    lines.push(`**Current-week snapshot only (not a comparable trend):** ${fmt(summary.pagesAudited ?? summary.pagesScanned)} unique pages audited; median axe violations/page ${fmt(summary.axe?.medianViolations)}; median Alfa failures/page ${fmt(summary.alfa?.medianFailures)}.`);
-    lines.push('');
-  }
-
-  const changes = [];
-  for (const engine of comparable) {
-    const rc = engines[engine].rule_changes;
-    if (!rc) continue;
-    const bits = [`${rc.appeared.length} appeared`, `${rc.resolved.length} resolved`, `${rc.changed.length} changed`];
-    let text = `${engineLabel(engine)}: ${bits.join(', ')}`;
-    if (rc.changed.length) {
-      text += ` (largest: ${rc.changed.slice(0, 3).map((c) => `\`${c.id}\` ${c.pagesBefore} → ${c.pagesAfter}`).join(', ')})`;
-    }
-    const appeared = list(rc.appeared);
-    const resolved = list(rc.resolved);
-    if (appeared) text += `; appeared ${appeared}`;
-    if (resolved) text += `; resolved ${resolved}`;
-    changes.push(text);
-  }
-  if (changes.length) lines.push(`Matched-page rule changes: ${changes.join(' · ')}.`);
-
-  return lines.join('\n');
-}
-
-function freshnessStatus(summary, { week, reportingWeek }) {
+function stateForSite(summary, week, reportingWeek) {
   const freshness = scanFreshness(summary, { week, reportingWeek });
-  if (!freshness) return 'status unavailable';
-  if (freshness.state === 'carried_forward') {
-    return `**carried forward** — no page records for reporting week ${reportingWeek}; the latest scan is ${week}`;
-  }
-  if (freshness.state === 'partial') {
-    const reasons = freshness.reasons.map((reason) => FRESHNESS_REASON_TEXT[reason] ?? reason);
-    return `**partial** — ${[...new Set(reasons)].join('; ')}`;
-  }
-  return '**current** — page records exist for the reporting week';
+  if (!summary.access && !summary.comparison?.coverage?.current) return 'unknown';
+  if (freshness?.state === 'carried_forward') return 'carried forward';
+  if (summary.access?.level === 'blocked') return 'blocked';
+  if (freshness?.state === 'partial') return 'current, partial';
+  return 'current';
 }
 
-/**
- * Render the weekly issue comment from per-site summary objects. The comment
- * is plain Markdown so it works without scripts, in GitHub's mobile view, and
- * in the generated docs/comment.md artifact.
- */
-export function renderWeeklyComment({ sites, reportingWeek, pagesBase = '', repository = 'mgifford/vital-core' }) {
-  let out = `## Weekly scan summary — ${reportingWeek}\n\n`;
-  out += `Reporting week **${reportingWeek}**. Each site shows its scan week, comparison week, and status. **current** means page records exist for the reporting week; **partial** means those records show a known coverage shortfall; **carried forward** means no page records exist for the reporting week and an older scan is shown. A current record does not mean the week's scanning has finished.\n\n`;
+function statusCell(summary, week, reportingWeek) {
+  const state = stateForSite(summary, week, reportingWeek);
+  const comparison = summary.comparison;
+  if (!comparison) return `${state}; comparison unavailable`;
+  const comparable = ['axe', 'alfa'].some((engine) => comparison.engines?.[engine]?.status === 'comparable');
+  return comparable ? state : `${state}; not comparable`;
+}
 
+function matchedPagesCell(comparison) {
+  if (!comparison?.engines) return 'not recorded';
+  return ['axe', 'alfa'].map((engine) => {
+    const result = comparison.engines[engine];
+    if (result?.status === 'comparable') return `${engineLabel(engine)} ${fmt(result.matched_pages)}`;
+    return `${engineLabel(engine)} not comparable`;
+  }).join('; ');
+}
+
+function coverageTable(sites, reportingWeek) {
+  const lines = [
+    '| Site | Actual scan week | Comparison week | Tested pages | Matched pages | Status |',
+    '|---|---|---|---:|---|---|',
+  ];
   for (const site of sites) {
     const { target, week, summary, previousWeek } = site;
     const comparison = summary.comparison ?? null;
-    const comparisonWeek = comparison?.previous_week ?? previousWeek;
-    const status = freshnessStatus(summary, { week, reportingWeek });
-    out += `### ${target.domain}: ${week} — ${status}\n\n`;
-    out += `Scan week: **${week}** · Comparison week: **${comparisonWeek ?? 'none (first recorded week)'}**\n\n`;
+    const tested = summary.pagesAudited ?? summary.pagesScanned ?? null;
+    lines.push(`| ${target.domain} | ${week} | ${comparison?.previous_week ?? previousWeek ?? '—'} | ${fmt(tested)} | ${matchedPagesCell(comparison)} | ${statusCell(summary, week, reportingWeek)} |`);
+  }
+  lines.push('');
+  lines.push('Tested pages are unique pages with an axe and/or Alfa result. Matched pages require completed results from the same engine version in both weeks; “not comparable” is not zero. Status: **current** means page records exist for the reporting week; **current, partial** means a known coverage shortfall; **carried forward** means an older week is shown; **blocked** means access stopped collection. A current record does not mean scanning is complete.');
+  return lines.join('\n');
+}
 
-    out += coverageMarkdown(comparison, { previousWeek: comparisonWeek, week });
-    out += '\n';
-    out += accessibilityMarkdown(summary, comparison, { previousWeek: comparisonWeek, week });
-    out += '\n';
+function currentRulePageCount(summary, engine, ruleId) {
+  const rule = summary[engine]?.rules?.[ruleId];
+  return Number.isFinite(rule?.pages) ? rule.pages : null;
+}
 
-    if (summary.sustainability?.medianBytes != null) {
-      const weight = Math.round(summary.sustainability.medianBytes / 1024);
-      const co2 = summary.sustainability.meanCo2g != null ? `; est. ${summary.sustainability.meanCo2g} g CO₂/page (SWD v4)` : '';
-      out += `Whole-week context (not a matched comparison): median page weight ${weight} KB${co2}.\n\n`;
+function collectRuleChanges(site) {
+  const worse = [];
+  const better = [];
+  const comparison = site.summary.comparison;
+  if (!comparison?.engines) return { worse, better };
+  for (const engine of ['axe', 'alfa']) {
+    const result = comparison.engines[engine];
+    if (result?.status !== 'comparable' || !result.rule_changes) continue;
+    for (const id of result.rule_changes.appeared ?? []) {
+      worse.push({ engine, id, kind: 'appeared', pagesAfter: currentRulePageCount(site.summary, engine, id) });
+    }
+    for (const change of result.rule_changes.changed ?? []) {
+      const item = { engine, id: change.id, kind: 'changed', pagesBefore: change.pagesBefore, pagesAfter: change.pagesAfter };
+      if (change.pagesAfter > change.pagesBefore) worse.push(item);
+      else if (change.pagesAfter < change.pagesBefore) better.push(item);
+    }
+    for (const id of result.rule_changes.resolved ?? []) {
+      better.push({ engine, id, kind: 'resolved' });
+    }
+  }
+  return { worse, better };
+}
+
+function describeRules(items) {
+  const shown = items.slice(0, 4).map((item) => {
+    const code = `\`${item.id}\``;
+    if (item.kind === 'appeared') return `${code} appeared`;
+    if (item.kind === 'resolved') return `${code} resolved`;
+    return `${code} ${fmt(item.pagesBefore)} → ${fmt(item.pagesAfter)} matched pages`;
+  }).join(', ');
+  return items.length > 4 ? `${shown} (+${items.length - 4} more)` : shown;
+}
+
+function groupedRuleLines(site, label, items, sourceResultByEngine) {
+  const lines = [];
+  for (const engine of ['axe', 'alfa']) {
+    const engineItems = items.filter((item) => item.engine === engine);
+    if (!engineItems.length) continue;
+    engineItems.sort((a, b) => (b.pagesAfter ?? 0) - (a.pagesAfter ?? 0));
+    const matched = sourceResultByEngine[engine]?.matched_pages;
+    lines.push(`- **${site.target.domain} — ${label} (${engineLabel(engine)}${Number.isFinite(matched) ? `, ${fmt(matched)} matched` : ''}):** ${describeRules(engineItems)}.`);
+  }
+  return lines;
+}
+
+function coverageDecrease(site) {
+  const coverage = site.summary.comparison?.coverage;
+  if (!coverage?.previous || !coverage.current) return null;
+  const parts = [];
+  for (const [key, label] of [['pages_attempted', 'pages attempted'], ['pages_audited', 'pages audited']]) {
+    const before = coverage.previous[key];
+    const after = coverage.current[key];
+    if (Number.isFinite(before) && Number.isFinite(after) && after < before) {
+      parts.push(`${label} ${fmt(before)} → ${fmt(after)} (${signed(after - before)})`);
+    }
+  }
+  return parts.length ? parts.join('; ') : null;
+}
+
+function coverageLimits(site) {
+  const coverage = site.summary.comparison?.coverage;
+  const current = coverage?.current;
+  if (!current) return null;
+  const parts = [];
+  if (current.blocked_pages > 0) parts.push(`${fmt(current.blocked_pages)} blocked page(s)`);
+  if (current.robots_skipped > 0) parts.push(`${fmt(current.robots_skipped)} robots.txt-skipped URL(s)`);
+  for (const [engine, reasons] of Object.entries(current.skip_reasons ?? {})) {
+    for (const [reason, count] of Object.entries(reasons)) {
+      parts.push(`${engineLabel(engine)} skipped ${fmt(count)} (${reason})`);
+    }
+  }
+  const errorStatuses = Object.entries(current.error_statuses ?? {}).filter(([, count]) => count > 0);
+  if (errorStatuses.length) {
+    parts.push(`HTTP status ${errorStatuses.map(([status, count]) => `${status}: ${fmt(count)}`).join(', ')}`);
+  }
+  if (current.connection_error) parts.push(`connection error: ${current.connection_error}`);
+  if (coverage.missing_urls?.count > 0) {
+    parts.push(`${fmt(coverage.missing_urls.count)} URL(s) with a previous-week page record absent this week`);
+  }
+  return parts.length ? `- **${site.target.domain}:** ${parts.join('; ')}.` : null;
+}
+
+function engineVersionLine(site) {
+  const engines = site.summary.comparison?.engines;
+  if (!engines) return `- **${site.target.domain}:** not recorded for a comparison.`;
+  const parts = ['axe', 'alfa'].map((engine) => {
+    const result = engines[engine];
+    const current = versionsText(result.current_versions);
+    if (result.status === 'comparable') return `${engineLabel(engine)} ${current} (unchanged)`;
+    if (result.reason === 'engine_version_changed') {
+      return `${engineLabel(engine)} ${versionsText(result.previous_versions)} → ${current} (changed; not comparable)`;
+    }
+    if (result.reason === 'engine_version_unknown') return `${engineLabel(engine)} ${current} (version unknown; not comparable)`;
+    return `${engineLabel(engine)} ${current} (${ENGINE_REASON_TEXT[result.reason] ?? result.reason ?? 'comparison unavailable'})`;
+  });
+  return `- **${site.target.domain}:** ${parts.join('; ')}.`;
+}
+
+function ruleExampleUrl(summary, engine, id) {
+  const rule = summary[engine]?.rules?.[id];
+  const example = rule?.examplePages?.find((url) => typeof url === 'string' && url);
+  if (example) return example;
+  const affected = rule?.affectedPages?.find((entry) => typeof entry?.url === 'string' && entry.url);
+  return affected?.url ?? null;
+}
+
+function ruleHelp(summary, engine, id) {
+  const help = summary[engine]?.rules?.[id]?.help;
+  return typeof help === 'string' && help.trim() ? help.trim() : null;
+}
+
+function manualVerificationItems(sites, reportingWeek) {
+  const items = [];
+  for (const site of sites) {
+    if (stateForSite(site.summary, site.week, reportingWeek) === 'carried forward') continue;
+    const { worse } = collectRuleChanges(site);
+    for (const item of worse) {
+      if (item.kind === 'appeared' || item.kind === 'changed') items.push({ ...item, site });
+    }
+  }
+  return items.sort((a, b) => (b.pagesAfter ?? 0) - (a.pagesAfter ?? 0));
+}
+
+function significantChanges(sites, reportingWeek) {
+  const lines = [];
+  for (const site of sites) {
+    const state = stateForSite(site.summary, site.week, reportingWeek);
+    if (state === 'carried forward') {
+      lines.push(`- **${site.target.domain} — carried forward:** latest scan ${site.week}; reporting week ${reportingWeek}.`);
+      continue;
+    }
+    if (state === 'blocked') {
+      const access = site.summary.access ?? {};
+      lines.push(`- **${site.target.domain} — blocked:** ${fmt(access.audited ?? 0)} of ${fmt(access.attempted ?? 0)} attempted page(s) audited.`);
+      continue;
     }
 
-    const topAxe = Object.entries(summary.axe?.rules ?? {})
-      .sort(([, a], [, b]) => b.pages - a.pages)
-      .slice(0, 5);
-    if (topAxe.length) {
-      out += `Top axe rules by pages affected (whole week, not a comparison): ${topAxe.map(([id, rule]) => `\`${id}\` (${rule.pages})`).join(', ')}.\n\n`;
-    }
+    const comparison = site.summary.comparison;
+    const changes = collectRuleChanges(site);
+    lines.push(...groupedRuleLines(site, 'new or worsening on matched pages', changes.worse, comparison?.engines ?? {}));
+    lines.push(...groupedRuleLines(site, 'improved on matched pages', changes.better, comparison?.engines ?? {}));
 
-    const reportLink = pagesBase ? `${pagesBase}/reports/${target.key}/${week}/` : `docs/reports/${target.key}/${week}/`;
-    out += `[Full report](${reportLink})\n\n`;
+    const decrease = coverageDecrease(site);
+    if (decrease) lines.push(`- **${site.target.domain} — coverage decreased:** ${decrease}.`);
+
+    for (const engine of ['axe', 'alfa']) {
+      const result = comparison?.engines?.[engine];
+      if (!result) continue;
+      if (result.version_status === 'changed' || result.version_status === 'mixed') {
+        lines.push(`- **${site.target.domain} — ${engineLabel(engine)} version changed:** ${versionsText(result.previous_versions)} → ${versionsText(result.current_versions)}; comparison not comparable.`);
+      } else if (result.reason === 'no_current_results' && result.previous_completed > 0) {
+        lines.push(`- **${site.target.domain} — ${engineLabel(engine)} dropout:** ${fmt(result.previous_completed)} completed result(s) previously, 0 this week; comparison not comparable.`);
+      }
+    }
   }
 
-  if (!sites.length) out += 'No scan data found yet.\n\n';
-  out += `---\n*Generated by [vital-scans](https://github.com/${repository}). Automated checks cover roughly a third of accessibility barriers; manual testing with assistive technology remains essential.*\n`;
+  if (!lines.length) {
+    if (!sites.some((site) => site.summary.comparison)) {
+      lines.push('- No matched-page comparison was recorded for these sites. No change is inferred.');
+    } else {
+      lines.push('- No comparable new or worsening rule changes, improvements, coverage reductions, engine changes, or stale/blocked sites were recorded.');
+    }
+    lines.push('- Absence of an automated finding is not evidence of accessibility.');
+  }
+  return lines.join('\n');
+}
+
+function coverageLimitLines(sites) {
+  return sites.map(coverageLimits).filter(Boolean).join('\n');
+}
+
+function recommendedVerification(sites, reportingWeek) {
+  const items = manualVerificationItems(sites, reportingWeek);
+  if (!items.length) {
+    return '- No comparable new or worsening rule matches were recorded. This does not establish conformance; manual testing with assistive technology is still required.';
+  }
+  const lines = items.slice(0, 8).map((item) => {
+    const { site, engine, id } = item;
+    const help = ruleHelp(site.summary, engine, id);
+    const url = ruleExampleUrl(site.summary, engine, id);
+    const pageCount = Number.isFinite(item.pagesAfter) ? ` (${fmt(item.pagesAfter)} matched page(s) affected)` : '';
+    const example = url ? ` Example: <${url}>.` : '';
+    return `- **${site.target.domain} — ${engineLabel(engine)} \`${id}\`**${help ? ` (${help})` : ''}${pageCount}. Confirm the automated finding; it is unverified.${example}`;
+  });
+  if (items.length > 8) lines.push(`- ${items.length - 8} more new or worsening rule match(es) are listed in the linked reports.`);
+  return lines.join('\n');
+}
+
+function detailedEvidence(sites, pagesBase) {
+  const root = pagesBase || 'docs';
+  return sites.map((site) => {
+    const { target, week } = site;
+    const report = `${root}/reports/${target.key}/${week}/index.html`;
+    const findings = `${root}/api/v1/${target.key}/${week}/findings.json`;
+    const snapshot = `${root}/api/v1/${target.key}/snapshot.json`;
+    const trends = `${root}/data/${target.key}/trends.csv`;
+    return `- **${target.domain}:** [HTML report](${report}) · [findings JSON](${findings}) · [snapshot JSON](${snapshot}) · [trend CSV](${trends})`;
+  }).join('\n');
+}
+
+/**
+ * Render the weekly issue comment from per-site summary objects. The report
+ * puts comparable changes first and links to the complete evidence instead of
+ * repeating the per-site report. The first line is the stable bot-comment key.
+ */
+export function renderWeeklyComment({ sites, reportingWeek, pagesBase = '', repository = 'mgifford/vital-core' }) {
+  let out = `${reportMarker(reportingWeek)}\n\n## Weekly report: ${reportingWeek}\n\n`;
+  out += `Reporting week **${reportingWeek}**. Status reflects the data available for that week: **current** means page records exist; **current, partial** means a known coverage shortfall; **carried forward** means no page records exist for the reporting week and an older scan is shown; **blocked** means access restrictions stopped collection. This is automated evidence, not a conformance determination.\n\n`;
+  out += `### Significant changes\n\n${significantChanges(sites, reportingWeek)}\n\n`;
+  out += `### Coverage\n\n${sites.length ? coverageTable(sites, reportingWeek) : 'No scan data found yet.'}\n`;
+  const limits = coverageLimitLines(sites);
+  if (limits) out += `\nKnown coverage limits:\n\n${limits}\n`;
+  out += '\n### Engine versions\n\n';
+  out += sites.length ? sites.map(engineVersionLine).join('\n') : 'No scan data found yet.';
+  out += `\n\n### Recommended manual verification\n\n${recommendedVerification(sites, reportingWeek)}\n\n`;
+  out += `### Detailed evidence\n\n${sites.length ? detailedEvidence(sites, pagesBase) : 'No scan data found yet.'}\n\n`;
+  out += `---\n*Generated by [vital-scans](https://github.com/${repository}). This comment is updated in place when evidence for the same reporting week changes. Automated checks cover roughly a third of accessibility barriers; manual testing with assistive technology remains essential.*\n`;
   return out;
 }

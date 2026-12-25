@@ -481,7 +481,7 @@ Review the permissions before enabling the workflows. Do not grant broader acces
 
 ### Issues
 
-Keep GitHub Issues enabled if you want the report workflow to publish its weekly summary to an issue named **Weekly scan reports**.
+Keep GitHub Issues enabled if you want the report workflow to publish its weekly summary to an issue named **Weekly scan reports**. The fleet-level `weekly_report_comment` block in `config/targets.yml` chooses `update` (one bot-owned comment per ISO reporting week, edited only when its rendered evidence changes), `append` (legacy: a new comment each run) or `off`; it can pin an issue number or find/create one by title. An absent block defaults to `append` so existing fleets are not changed silently. The `report` workflow's `dry_run_comment` manual input previews the create/update/no-op plan without writing. See [`WEEKLY-REPORT-COMMENTS.md`](WEEKLY-REPORT-COMMENTS.md).
 
 The report workflow can create or update that issue.
 

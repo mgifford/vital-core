@@ -9,6 +9,7 @@ import { resolveConsentHandling } from '../engines/consent-action.js';
 import { resolveScreenshotConfig } from './screenshots.js';
 import { resolveTargetRetention } from './retention-policy.js';
 import { resolveStorageLimits } from './storage-guard.js';
+import { resolveWeeklyReportCommentConfig } from './report-comment.js';
 import { governmentDomain } from '../engines/security.js';
 
 const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
@@ -79,6 +80,7 @@ export function loadConfig(rawYaml) {
   const reportBaseUrl = (cfg.report_base_url || '').replace(/\/+$/, '');
   const dataRepo = validateDataRepo(cfg.data_repo ?? DEFAULT_DATA_REPO, 'global config');
   const storageLimits = resolveStorageLimits(cfg.storage ?? {});
+  const weeklyReportComment = resolveWeeklyReportCommentConfig(cfg.weekly_report_comment, 'global config');
   const globalEvaluationReport = cfg.evaluation_report ?? defaults.evaluation_report ?? null;
   if (globalEvaluationReport != null && !EVALUATION_REPORTS.includes(globalEvaluationReport)) {
     throw new Error(`evaluation_report must be openacr, wcag-em or both (got ${JSON.stringify(globalEvaluationReport)})`);
@@ -170,6 +172,7 @@ export function loadConfig(rawYaml) {
     reportBaseUrl,
     dataRepo,
     storageLimits,
+    weeklyReportComment,
     targets,
   };
 }
