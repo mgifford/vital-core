@@ -171,6 +171,22 @@ test('earl source: currentEarlLink validates lineage and removeEarlArtifacts cle
     changed[0] = { ...changed[0], scannedAt: '2026-01-10T00:00:00.000Z' };
     assert.equal(currentEarlLink(reportDir, { target, week: f.week, records: changed }), null);
 
+    // Content changes with identical metadata also invalidate the lineage.
+    const edited = structuredClone(loaded.records);
+    const editedPage = edited.find((record) => record.pageId === 'fixture-form');
+    editedPage.axe.violationCount += 1;
+    assert.equal(currentEarlLink(reportDir, { target, week: f.week, records: edited }), null);
+
+    // A run-scoped export remains linkable when the report is rebuilt from
+    // the full week's records: lineage is checked against that run's subset.
+    const runDir = path.join(root, 'run-scoped-report');
+    const runScoped = buildEarlExportForTarget({ ...input, runId: 'synthetic-run-a' });
+    assert.equal(runScoped.coverage.counts.assertions, 8);
+    writeEarlArtifacts(runDir, runScoped);
+    const runLink = currentEarlLink(runDir, { target, week: f.week, records: loaded.records });
+    assert.ok(runLink);
+    assert.equal(runLink.assertionCount, 8);
+
     assert.ok(readEarlArtifactCoverage(reportDir));
     assert.equal(removeEarlArtifacts(reportDir), 2);
     assert.equal(fs.existsSync(path.join(reportDir, 'earl.jsonld')), false);

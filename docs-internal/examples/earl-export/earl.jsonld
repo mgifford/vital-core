@@ -11,12 +11,12 @@
   },
   "@graph": [
     {
-      "@id": "urn:vital-core:earl-export:88a1b4bef431ca878b554c1ecc5f97911f75ce508df9ef8fc87869d233d8af3f",
+      "@id": "urn:vital-core:earl-export:a30fef06ba5651eb7fd040a8d5e32659c121bad12dfff9018a50fe6303daa4b6",
       "@type": "vital:EarlExport",
       "vital:schemaVersion": "vital-core-earl/1",
       "vital:coverageSchemaVersion": "vital-core-earl-coverage/1",
       "vital:jsonldContextVersion": "vital-core-earl-context/1",
-      "vital:assertionIdProfile": "vital-core-earl-assertion/v1",
+      "vital:assertionIdProfile": "vital-core-earl-assertion/v2",
       "vital:generatedAt": "2026-01-09T12:00:00.000Z",
       "vital:scannedAt": "2026-01-03T07:08:05.000Z",
       "vital:targetKey": "example.invalid",
@@ -28,7 +28,7 @@
       ],
       "vital:synthetic": true,
       "vital:assertionCount": 10,
-      "vital:sourceLineageId": "vcs-0c4f72e40e6b36afd00c9379b1803fbd",
+      "vital:sourceLineageId": "vcs-cbf9d2f27ab58ec2733cd5ba36beced7",
       "vital:coverage": {
         "@id": "urn:vital-core:artifact:earl-coverage"
       },
@@ -36,7 +36,7 @@
       "vital:status": "partial"
     },
     {
-      "@id": "urn:vital-core:assertion:64c82bf4dbee079256e56fd13b1bed2eae8f70fda84996a5901413afd62fd022",
+      "@id": "urn:vital-core:assertion:e9d72800124d583bb38a4131d2e97e1291a5d0f2f4c4b7655bfe8f9814ca6186",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:axe:4.14.1"
@@ -51,7 +51,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:64c82bf4dbee079256e56fd13b1bed2eae8f70fda84996a5901413afd62fd022:result",
+        "@id": "urn:vital-core:assertion:e9d72800124d583bb38a4131d2e97e1291a5d0f2f4c4b7655bfe8f9814ca6186:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:failed"
@@ -62,7 +62,7 @@
         },
         "earl:info": "Buttons must have discernible text",
         "earl:pointer": {
-          "@id": "urn:vital-core:assertion:64c82bf4dbee079256e56fd13b1bed2eae8f70fda84996a5901413afd62fd022:pointer",
+          "@id": "urn:vital-core:assertion:e9d72800124d583bb38a4131d2e97e1291a5d0f2f4c4b7655bfe8f9814ca6186:pointer",
           "@type": [
             "ptr:Pointer",
             "ptr:CSSSelectorPointer"
@@ -76,10 +76,10 @@
           "vital:resolution": "resolved",
           "vital:resolutionMethod": "css",
           "vital:resolutionConfidence": "high",
-          "vital:resolvedTargetId": "urn:vital-core:target:71017ef439f1bf7e916a3c48"
+          "vital:resolvedTargetId": "urn:vital-core:target:222d345e6eba2cea2450c463"
         }
       },
-      "vital:sourceObservationKey": "c5cf27700b4e1539a89cdad7e55520db0393f6b2b3abd48f45594a742d3201a6",
+      "vital:sourceObservationKey": "7fd1751613974997ef95fdbb955f67b124662624f15adc6735dad7cec62620a6",
       "vital:sourceType": "page-example",
       "vital:scope": "element",
       "vital:rawEvidenceRef": "pages/fixture-dialog.json#/axe/violations/button-name/examples/0",
@@ -103,7 +103,7 @@
       "vital:resolution": "resolved",
       "vital:resolutionMethod": "css",
       "vital:resolutionConfidence": "high",
-      "vital:resolvedTargetId": "urn:vital-core:target:71017ef439f1bf7e916a3c48",
+      "vital:resolvedTargetId": "urn:vital-core:target:222d345e6eba2cea2450c463",
       "vital:browser": "chromium",
       "vital:viewport": "1280x800",
       "vital:colorScheme": "dark",
@@ -126,7 +126,7 @@
       "vital:htmlEvidenceAvailable": true
     },
     {
-      "@id": "urn:vital-core:assertion:ea567700a1ad54e08d14973a2fac531c1f51948eaaceaccf3ff28d7d4d4ec2aa",
+      "@id": "urn:vital-core:assertion:e31ff8a2257c5cd7a3b413e2eff5c33355cf53cbbf8fd98d1f7fe45cd6def488",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:alfa:0.117.0"
@@ -141,7 +141,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:ea567700a1ad54e08d14973a2fac531c1f51948eaaceaccf3ff28d7d4d4ec2aa:result",
+        "@id": "urn:vital-core:assertion:e31ff8a2257c5cd7a3b413e2eff5c33355cf53cbbf8fd98d1f7fe45cd6def488:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:failed"
@@ -151,7 +151,7 @@
           "@type": "xsd:dateTime"
         }
       },
-      "vital:sourceObservationKey": "edac6aa24673a42b5d2c2065d256961d8948f891dcd9abb95a41c3f7c2dba6da",
+      "vital:sourceObservationKey": "8fe901832560c96f20dea348799746d20939fa27f3b4c1480cd1caeb018b68f7",
       "vital:sourceType": "page-example",
       "vital:scope": "element",
       "vital:rawEvidenceRef": "pages/fixture-dialog.json#/alfa/failed/sia-r12/examples/0",
@@ -191,7 +191,7 @@
       "vital:confirmed": false
     },
     {
-      "@id": "urn:vital-core:assertion:05a80f420a57e1f54e949288aa8850010e7fd2506c87d4d3c17a7155cb64bf2c",
+      "@id": "urn:vital-core:assertion:85cd50bda7c341b336d7fea83ff39a4b0af14afc9064a449c84437a8723e4826",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:axe:4.14.1"
@@ -206,7 +206,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:05a80f420a57e1f54e949288aa8850010e7fd2506c87d4d3c17a7155cb64bf2c:result",
+        "@id": "urn:vital-core:assertion:85cd50bda7c341b336d7fea83ff39a4b0af14afc9064a449c84437a8723e4826:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:failed"
@@ -217,7 +217,7 @@
         },
         "earl:info": "Buttons must have discernible text",
         "earl:pointer": {
-          "@id": "urn:vital-core:assertion:05a80f420a57e1f54e949288aa8850010e7fd2506c87d4d3c17a7155cb64bf2c:pointer",
+          "@id": "urn:vital-core:assertion:85cd50bda7c341b336d7fea83ff39a4b0af14afc9064a449c84437a8723e4826:pointer",
           "@type": [
             "ptr:Pointer",
             "ptr:CSSSelectorPointer"
@@ -231,10 +231,10 @@
           "vital:resolution": "resolved",
           "vital:resolutionMethod": "css",
           "vital:resolutionConfidence": "high",
-          "vital:resolvedTargetId": "urn:vital-core:target:b27a615a3548999945e352d7"
+          "vital:resolvedTargetId": "urn:vital-core:target:c525a3199d919ee8b13469e7"
         }
       },
-      "vital:sourceObservationKey": "e8c9536d3509c9d7dc8a8327693e8854d3aceb3598c4856d183991cc20cfae41",
+      "vital:sourceObservationKey": "b8367c0cc06eca42cbcc3ffdb370b9fa919d8932b6c717e43db3d822811e7c2c",
       "vital:sourceType": "page-example",
       "vital:scope": "element",
       "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/violations/button-name/examples/0",
@@ -258,7 +258,7 @@
       "vital:resolution": "resolved",
       "vital:resolutionMethod": "css",
       "vital:resolutionConfidence": "high",
-      "vital:resolvedTargetId": "urn:vital-core:target:b27a615a3548999945e352d7",
+      "vital:resolvedTargetId": "urn:vital-core:target:c525a3199d919ee8b13469e7",
       "vital:browser": "chromium",
       "vital:viewport": "1280x800",
       "vital:colorScheme": "light",
@@ -283,7 +283,7 @@
       "vital:htmlEvidenceAvailable": true
     },
     {
-      "@id": "urn:vital-core:assertion:e988cfe66b39ab3d02a9fc40c0ccce184bd4055f5051aeaca910c6d1405869d5",
+      "@id": "urn:vital-core:assertion:b4778e2f54e95a0aeec458bec4c74d10405afa126fc3f4839b4522c2df9bf3af",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:axe:4.14.1"
@@ -298,7 +298,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:e988cfe66b39ab3d02a9fc40c0ccce184bd4055f5051aeaca910c6d1405869d5:result",
+        "@id": "urn:vital-core:assertion:b4778e2f54e95a0aeec458bec4c74d10405afa126fc3f4839b4522c2df9bf3af:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:failed"
@@ -309,7 +309,7 @@
         },
         "earl:info": "Buttons must have discernible text",
         "earl:pointer": {
-          "@id": "urn:vital-core:assertion:e988cfe66b39ab3d02a9fc40c0ccce184bd4055f5051aeaca910c6d1405869d5:pointer",
+          "@id": "urn:vital-core:assertion:b4778e2f54e95a0aeec458bec4c74d10405afa126fc3f4839b4522c2df9bf3af:pointer",
           "@type": [
             "ptr:Pointer",
             "ptr:CSSSelectorPointer"
@@ -326,7 +326,7 @@
           "vital:ambiguity": "selector-matched-2-elements"
         }
       },
-      "vital:sourceObservationKey": "8d269657c4e383f230f1e8882dabe801d7a2c1b883dfaf54f06c0f3f3565d01e",
+      "vital:sourceObservationKey": "c50127be662290fcada1349ca510997f0d14e2b4fe116d538c3ae41d59e0656e",
       "vital:sourceType": "page-example",
       "vital:scope": "element",
       "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/violations/button-name/examples/1",
@@ -375,7 +375,7 @@
       "vital:htmlEvidenceAvailable": true
     },
     {
-      "@id": "urn:vital-core:assertion:2dc66f4179ecd9495ff331810812193ab53b0faa8c921821ae9403157c4223da",
+      "@id": "urn:vital-core:assertion:ad1a915a459491f29047ad24b40100513606a8dfd000312745598323bc926166",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:axe:4.14.1"
@@ -390,7 +390,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:2dc66f4179ecd9495ff331810812193ab53b0faa8c921821ae9403157c4223da:result",
+        "@id": "urn:vital-core:assertion:ad1a915a459491f29047ad24b40100513606a8dfd000312745598323bc926166:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:failed"
@@ -401,7 +401,7 @@
         },
         "earl:info": "Buttons must have discernible text",
         "earl:pointer": {
-          "@id": "urn:vital-core:assertion:2dc66f4179ecd9495ff331810812193ab53b0faa8c921821ae9403157c4223da:pointer",
+          "@id": "urn:vital-core:assertion:ad1a915a459491f29047ad24b40100513606a8dfd000312745598323bc926166:pointer",
           "@type": [
             "ptr:Pointer",
             "ptr:CSSSelectorPointer"
@@ -418,7 +418,7 @@
           "vital:ambiguity": "no-stored-element-evidence"
         }
       },
-      "vital:sourceObservationKey": "e3716a920a797c5dc36edef26e05c13b4fbc16e54852c3620a8096dd13bea9a4",
+      "vital:sourceObservationKey": "cee399c53488d5ffcc9d99b98e7fb5d4b585de869d088788e0b902468951a9f1",
       "vital:sourceType": "page-example",
       "vital:scope": "element",
       "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/violations/button-name/examples/2",
@@ -467,7 +467,7 @@
       "vital:htmlEvidenceAvailable": true
     },
     {
-      "@id": "urn:vital-core:assertion:cdc5f22c3b193e315546447fc6a9bec0eb5c05f54cacab5963608af86c51936c",
+      "@id": "urn:vital-core:assertion:067a6b9a5da22164c40117917dc41e34e46ea1ce8ade8a8862ceabfb0d0adccb",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:axe:4.14.1"
@@ -482,7 +482,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:cdc5f22c3b193e315546447fc6a9bec0eb5c05f54cacab5963608af86c51936c:result",
+        "@id": "urn:vital-core:assertion:067a6b9a5da22164c40117917dc41e34e46ea1ce8ade8a8862ceabfb0d0adccb:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:failed"
@@ -493,7 +493,7 @@
         },
         "earl:info": "Images must have alternative text",
         "earl:pointer": {
-          "@id": "urn:vital-core:assertion:cdc5f22c3b193e315546447fc6a9bec0eb5c05f54cacab5963608af86c51936c:pointer",
+          "@id": "urn:vital-core:assertion:067a6b9a5da22164c40117917dc41e34e46ea1ce8ade8a8862ceabfb0d0adccb:pointer",
           "@type": [
             "ptr:Pointer",
             "ptr:CSSSelectorPointer"
@@ -507,10 +507,10 @@
           "vital:resolution": "resolved",
           "vital:resolutionMethod": "css",
           "vital:resolutionConfidence": "high",
-          "vital:resolvedTargetId": "urn:vital-core:target:7006c6de9f34f41ef2d39101"
+          "vital:resolvedTargetId": "urn:vital-core:target:b7392de74648c143aa4914fd"
         }
       },
-      "vital:sourceObservationKey": "4eb136748ea6172a1626de9fa12c7e7461e03297ec3be2e452e67496ebf0b412",
+      "vital:sourceObservationKey": "4291acba9c7eef713529f921aa29b89e9ad50edfeaff5438678e3a2658caeb76",
       "vital:sourceType": "page-example",
       "vital:scope": "element",
       "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/violations/image-alt/examples/0",
@@ -534,7 +534,7 @@
       "vital:resolution": "resolved",
       "vital:resolutionMethod": "css",
       "vital:resolutionConfidence": "high",
-      "vital:resolvedTargetId": "urn:vital-core:target:7006c6de9f34f41ef2d39101",
+      "vital:resolvedTargetId": "urn:vital-core:target:b7392de74648c143aa4914fd",
       "vital:browser": "chromium",
       "vital:viewport": "1280x800",
       "vital:colorScheme": "light",
@@ -559,7 +559,7 @@
       "vital:htmlEvidenceAvailable": true
     },
     {
-      "@id": "urn:vital-core:assertion:a0e5dc9512ccafd56e5084e6aed6fd8488dd7f614e6695d7a5b59dc654370333",
+      "@id": "urn:vital-core:assertion:1970c5e36ae3f775004c672f213e3b6768e6d40828583ce919eeaacf120819a8",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:axe:4.14.1"
@@ -574,7 +574,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:a0e5dc9512ccafd56e5084e6aed6fd8488dd7f614e6695d7a5b59dc654370333:result",
+        "@id": "urn:vital-core:assertion:1970c5e36ae3f775004c672f213e3b6768e6d40828583ce919eeaacf120819a8:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:passed"
@@ -585,7 +585,7 @@
         },
         "earl:info": "Synthetic explicit pass: form element has an accessible label.",
         "earl:pointer": {
-          "@id": "urn:vital-core:assertion:a0e5dc9512ccafd56e5084e6aed6fd8488dd7f614e6695d7a5b59dc654370333:pointer",
+          "@id": "urn:vital-core:assertion:1970c5e36ae3f775004c672f213e3b6768e6d40828583ce919eeaacf120819a8:pointer",
           "@type": [
             "ptr:Pointer",
             "ptr:CSSSelectorPointer"
@@ -605,7 +605,7 @@
           ]
         }
       },
-      "vital:sourceObservationKey": "a39883e812b3b3fe12d72266c3307bef160b185ad7f921477f8846fb282692a6",
+      "vital:sourceObservationKey": "5a975209596cab5cb4f95e00dc76b698a856a7d5a21deb40a80f78ad47a49b66",
       "vital:sourceType": "explicit-outcome",
       "vital:scope": "element",
       "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/explicitOutcomes/0",
@@ -650,7 +650,7 @@
       "vital:confirmed": false
     },
     {
-      "@id": "urn:vital-core:assertion:22b00e1728c690d887d150acd660a434c5cf19100424128582c764adf9887228",
+      "@id": "urn:vital-core:assertion:5e31151d935f027f6bcf19621a8baf26c878ef609666fe9f06cfef7f4ec61a5c",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:axe:4.14.1"
@@ -665,7 +665,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:22b00e1728c690d887d150acd660a434c5cf19100424128582c764adf9887228:result",
+        "@id": "urn:vital-core:assertion:5e31151d935f027f6bcf19621a8baf26c878ef609666fe9f06cfef7f4ec61a5c:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:cantTell"
@@ -676,7 +676,7 @@
         },
         "earl:info": "Synthetic explicit cantTell: overlapping background could not be determined.",
         "earl:pointer": {
-          "@id": "urn:vital-core:assertion:22b00e1728c690d887d150acd660a434c5cf19100424128582c764adf9887228:pointer",
+          "@id": "urn:vital-core:assertion:5e31151d935f027f6bcf19621a8baf26c878ef609666fe9f06cfef7f4ec61a5c:pointer",
           "@type": [
             "ptr:Pointer",
             "ptr:CSSSelectorPointer"
@@ -693,7 +693,7 @@
           "vital:ambiguity": "selector-matched-2-elements"
         }
       },
-      "vital:sourceObservationKey": "97752e340bb084a7c2c342cf47da4fb80fa80ceafb5c82a77afc06e3f6e68b53",
+      "vital:sourceObservationKey": "613f44635e6306c2a50b0e096e59dcc34e77cb7416fdf012f2d8860d5da5ec64",
       "vital:sourceType": "explicit-outcome",
       "vital:scope": "element",
       "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/explicitOutcomes/1",
@@ -735,7 +735,7 @@
       "vital:confirmed": false
     },
     {
-      "@id": "urn:vital-core:assertion:2fe56c58a62c1faa0ae76835ba638bb1c5c07379133ee2a45626167138e515ee",
+      "@id": "urn:vital-core:assertion:908b50fee3329ddaed702d471193dc808846b7db7f119c9c4f47b5071c5c4d27",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:axe:4.14.1"
@@ -750,7 +750,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:2fe56c58a62c1faa0ae76835ba638bb1c5c07379133ee2a45626167138e515ee:result",
+        "@id": "urn:vital-core:assertion:908b50fee3329ddaed702d471193dc808846b7db7f119c9c4f47b5071c5c4d27:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:inapplicable"
@@ -761,7 +761,7 @@
         },
         "earl:info": "Synthetic explicit inapplicable: no video elements on this page."
       },
-      "vital:sourceObservationKey": "36430277a4f96b025153b1befc22b4cbf7d41da552b5a57d719be2f28f1e4505",
+      "vital:sourceObservationKey": "0e6f7e228ee2c19f9e766a6abd94e0ab1d268e67b61059d33f7ac0739aabf716",
       "vital:sourceType": "explicit-outcome",
       "vital:scope": "page",
       "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/explicitOutcomes/2",
@@ -802,7 +802,7 @@
       "vital:confirmed": false
     },
     {
-      "@id": "urn:vital-core:assertion:81d9d355778185bcde748bc92f04c0f0513c337c749b893ad14d9307db7cc925",
+      "@id": "urn:vital-core:assertion:6523dd41540093a9ae86cbae8a0d447a431f7bcf0874bc75a8e7abafd47265ce",
       "@type": "earl:Assertion",
       "earl:assertedBy": {
         "@id": "urn:vital-core:tool:axe:4.14.1"
@@ -817,7 +817,7 @@
         "@id": "earl:automatic"
       },
       "earl:result": {
-        "@id": "urn:vital-core:assertion:81d9d355778185bcde748bc92f04c0f0513c337c749b893ad14d9307db7cc925:result",
+        "@id": "urn:vital-core:assertion:6523dd41540093a9ae86cbae8a0d447a431f7bcf0874bc75a8e7abafd47265ce:result",
         "@type": "earl:TestResult",
         "earl:outcome": {
           "@id": "earl:untested"
@@ -828,7 +828,7 @@
         },
         "earl:info": "Synthetic explicit untested: rule was intentionally not executed in this fixture."
       },
-      "vital:sourceObservationKey": "dc6af6ba4a8720e1ed162c61938198486116f8378c84d5e7c74a872339f825e2",
+      "vital:sourceObservationKey": "72423983193ff6fd35435e072f52f00a97a1b4cba93c861f7006066bf38db5de",
       "vital:sourceType": "explicit-outcome",
       "vital:scope": "page",
       "vital:rawEvidenceRef": "pages/fixture-form.json#/axe/explicitOutcomes/3",

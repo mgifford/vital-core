@@ -21,6 +21,7 @@ import { redactUrl } from './api-redact.js';
 import { patternIdFor, findingRef } from './bug-report.js';
 import { computeA11yOccurrenceFingerprint, computeA11yPatternFingerprint } from './fingerprint-core.js';
 import { observationId, occurrenceId } from './occurrence.js';
+import { pageFingerprint } from './page-records.js';
 import { rulePlainLabel } from './rule-label.js';
 import { normalizeRate, shouldRun } from './sampling.js';
 import { alfaRuleMetadata, wcagCriterion } from './wcag.js';
@@ -28,7 +29,9 @@ import { alfaRuleMetadata, wcagCriterion } from './wcag.js';
 export const EARL_EXPORT_SCHEMA_VERSION = 'vital-core-earl/1';
 export const EARL_COVERAGE_SCHEMA_VERSION = 'vital-core-earl-coverage/1';
 export const EARL_CONTEXT_VERSION = 'vital-core-earl-context/1';
-export const EARL_ASSERTION_ID_PROFILE = 'vital-core-earl-assertion/v1';
+// v2: unresolved locators include their source occurrence in the identity so
+// lossy ALFA serialized descriptions cannot collapse distinct nodes.
+export const EARL_ASSERTION_ID_PROFILE = 'vital-core-earl-assertion/v2';
 export const EARL_EXTENSION_NAMESPACE = 'https://mgifford.github.io/vital-core/ns/earl#';
 export const DEFAULT_MAX_EARL_ASSERTIONS = 10000;
 
@@ -383,7 +386,7 @@ function alfaLocatorInfo(example) {
 }
 
 function sourceKeyFor(descriptor) {
-  return sha256(JSON.stringify([
+  const identity = [
     EARL_ASSERTION_ID_PROFILE,
     descriptor.runId ?? null,
     descriptor.pageId ?? null,
@@ -397,7 +400,13 @@ function sourceKeyFor(descriptor) {
     descriptor.htmlEvidence ?? null,
     descriptor.contextKey ?? null,
     descriptor.component ?? null,
-  ]));
+  ];
+  // A serialized-node description (ALFA) or other unresolved locator is not
+  // a target identity: three retained `<p>` descriptions can be three
+  // different nodes. Keep their source occurrence in the key so only a
+  // resolved, unique element may be treated as an exact repeat.
+  if (descriptor.resolution !== 'resolved') identity.push(descriptor.rawEvidenceRef ?? null);
+  return sha256(JSON.stringify(identity));
 }
 
 function assertionIdFor(runId, sourceKey) {
@@ -827,7 +836,18 @@ function sourceLineageIdFor({ target, week, records }) {
     target?.domain ?? null,
     week ?? null,
     ...records
-      .map((record) => [record.pageId ?? null, record.url ?? null, record.runId ?? null, record.scannedAt ?? null, record.status ?? null, record.unchanged === true])
+      .map((record) => [
+        record.pageId ?? null,
+        record.url ?? null,
+        record.runId ?? null,
+        record.scannedAt ?? null,
+        record.status ?? null,
+        record.unchanged === true,
+        // Metadata alone cannot detect an edited count/rule/example that
+        // keeps the same run id and scannedAt. pageFingerprint excludes only
+        // volatile measurement times and retains the record's content.
+        pageFingerprint(record),
+      ])
       .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
   ])).slice(0, 32)}`;
 }
@@ -1014,7 +1034,7 @@ function testNodeFor(testId, descriptor, mappingProvenance) {
   });
 }
 
-function aggregateSourceCaps({ records }) {
+function aggregateSourceCaps({ records, redactParams = [] }) {
   const rows = [];
   for (const record of records) {
     for (const engineId of A11Y_ENGINE_IDS) {
@@ -1032,7 +1052,7 @@ function aggregateSourceCaps({ records }) {
           engineId,
           ruleId,
           pageId: record.pageId ?? null,
-          url: record.url ?? null,
+          url: redactUrl(record.url ?? null, { denyParams: redactParams }),
           reported,
           retained,
           omitted,
@@ -1238,7 +1258,7 @@ export function buildEarlExport(input = {}) {
     });
   }
 
-  const sourceCaps = aggregateSourceCaps({ records: filteredRecords });
+  const sourceCaps = aggregateSourceCaps({ records: filteredRecords, redactParams });
   const sourceCapOmittedByEngine = { axe: countsByOutcome(), alfa: countsByOutcome() };
   for (const row of sourceCaps.byRule) sourceCapOmittedByEngine[row.engineId].failed += row.omitted;
 

@@ -194,7 +194,11 @@ export function currentEarlLink(reportDir, { target, week, records }) {
   if (coverage.schemaVersion !== EARL_COVERAGE_SCHEMA_VERSION) return null;
   if (coverage.source?.week !== week || coverage.source?.targetKey !== (target.key ?? target.domain)) return null;
   if (Array.isArray(records)) {
-    const expected = earlSourceLineageId({ target, week, records });
+    const scopedRunId = coverage.source?.runId ?? null;
+    const scopedRecords = scopedRunId
+      ? records.filter((record) => record?.runId === scopedRunId)
+      : records;
+    const expected = earlSourceLineageId({ target, week, records: scopedRecords });
     if (coverage.source?.sourceLineageId !== expected) return null;
   }
   return {

@@ -134,7 +134,9 @@ is fetched during export or validation.
 Every assertion has:
 
 - `@id`: `urn:vital-core:assertion:<sha256>` using the versioned profile
-  `vital-core-earl-assertion/v1`, the run ID and the source observation key.
+  `vital-core-earl-assertion/v2`, the run ID and the source observation key.
+  (v2 keeps unresolved source occurrences distinct from one another; v1 could
+  collapse them through a lossy serialized description.)
   It is never derived from the export/publish date and never replaces the
   existing `pattern_id`, `instance_id`, `finding_ref`, occurrence/observation
   IDs or ACCESSIBILITY fingerprints (those are also carried as extension
@@ -175,9 +177,12 @@ only says evidence exists; the HTML itself stays in the source record.
 
 Two engines reporting the same page/target remain two assertions. Two distinct
 targets that happen to share selector text stay distinct when their stored
-evidence differs. Only exact repeats of the same observation (same run, engine,
-rule, outcome, URL, locator, stored HTML/key, context and component) are
-deduplicated; the repeat count is reported. A default cap of 10000 assertions
+evidence differs. Only exact repeats anchored by a **resolved, unique**
+element (same run, engine, rule, outcome, URL, locator, stored HTML/key,
+context and component) are deduplicated. A serialized description such as
+ALFA's `<p>` is not an element identity, so numerically identical descriptions
+stay distinct retained observations keyed by their source occurrence; the
+repeat count is reported. A default cap of 10000 assertions
 (`max_assertions`, or `--max-assertions`) bounds output; omitted assertions
 are counted by engine and outcome and make the export `partial`.
 
@@ -204,7 +209,10 @@ Schema version: `vital-core-earl-coverage/1`. The important sections are:
 
 - `source`: target key/domain, week and requested week, summary generated time,
   artifact names, run IDs, page-detail availability, and
-  `sourceLineageId` (a deterministic hash of the page-record snapshot).
+  `sourceLineageId` (a deterministic hash of the page-record snapshot,
+  including each record's content fingerprint so an edited count or rule
+  invalidates a previously linked export). Run-scoped exports are validated
+  against the records for their recorded `source.runId`.
 - `scope`: target/fleet identity, carried-forward state, collection timestamps,
   run IDs, page-state counts, tested pages and engine list, and run errors
   with timeout/other counts. Page states distinguish `blocked`, `nonHtml`,
@@ -222,7 +230,8 @@ Schema version: `vital-core-earl-coverage/1`. The important sections are:
   `unresolvedLocators`; successful zero-result page count.
 - `caps`: `maxAssertions`, candidate/exported/omitted counts, truncation,
   per-page/per-rule source cap (3) and `sourceCapped.byRule` rows with
-  `pageId`, URL, `reported`, `retained`, `omitted` and `truncated`.
+  `pageId`, URL (same publication redaction as the graph), `reported`,
+  `retained`, `omitted` and `truncated`.
 - `outcomeVocabulary`, `reconciliation`, `limitations` and
   `independentEvaluationChecklist`.
 - `status`: `complete` (no known coverage limit), `partial` (any reason is
@@ -230,8 +239,10 @@ Schema version: `vital-core-earl-coverage/1`. The important sections are:
   pages, carried-forward, aggregate-only, etc.) or `unavailable` (page detail
   unavailable; summary counts are described but no assertions are emitted).
   A successful zero-result export is `complete` with zero assertions and
-  `scope.pages.successfulZeroFindings > 0`; it is still not an accessibility
-  claim. `status` describes the export/coverage, not conformance.
+  `scope.pages.successfulZeroFindings > 0`. That field counts pages where every
+  engine that actually ran found no failure; engines that were not sampled
+  did not run, so it is **not** a page-wide or accessibility claim.
+  `status` describes the export/coverage, not conformance.
 
 A summary-only historical export (page detail pruned) generates a coverage
 manifest with `pageDetailAvailable: false`, `status: "unavailable"`, and no

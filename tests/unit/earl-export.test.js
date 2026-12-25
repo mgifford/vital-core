@@ -274,9 +274,9 @@ test('EARL export: deduplication only removes exact repeats; same selector with 
           tags: ['wcag2a', 'wcag412'],
           examples_truncated: false,
           examples: [
-            { target: '.same', html: '<a class="same" href="/one"></a>' },
-            { target: '.same', html: '<a class="same" href="/one"></a>' },
-            { target: '.same', html: '<a class="same" href="/two"></a>' },
+            { target: '.same', html: '<a class="same" href="/one"></a>', element: { available: true, selector: '.same', selector_matches: 1 } },
+            { target: '.same', html: '<a class="same" href="/one"></a>', element: { available: true, selector: '.same', selector_matches: 1 } },
+            { target: '.same', html: '<a class="same" href="/two"></a>', element: { available: true, selector: '.same', selector_matches: 1 } },
           ],
         },
       },
@@ -297,6 +297,49 @@ test('EARL export: deduplication only removes exact repeats; same selector with 
   assert.equal(coverage.counts.assertions, 2, 'two distinct target observations survive; the exact repeat is removed');
   assert.equal(earl['@graph'].filter((node) => node['@type'] === 'earl:Assertion').length, 2);
   assert.equal(new Set(earl['@graph'].filter((node) => node['@type'] === 'earl:Assertion').map((node) => node['@id'])).size, 2);
+});
+
+test('EARL export: identical ALFA serialized descriptions stay distinct retained observations', () => {
+  const page = {
+    pageId: 'alfa-identical-page',
+    url: 'https://example.invalid/paragraphs',
+    week: '2026-W02',
+    runId: 'alfa-identical-run',
+    scannedAt: '2026-01-02T03:04:05.000Z',
+    status: 200,
+    alfa: {
+      engine: 'alfa',
+      version: '0.117.0',
+      failedCount: 3,
+      cantTellCount: 0,
+      passedRules: 0,
+      failed: {
+        'sia-r73': {
+          count: 3,
+          ruleUrl: 'https://alfa.siteimprove.com/rules/sia-r73',
+          examples: [{ target: '<p>' }, { target: '<p>' }, { target: '<p>' }],
+        },
+      },
+    },
+  };
+  const { earl, coverage } = buildEarlExport({
+    target: { key: 'example.invalid', domain: 'example.invalid' },
+    week: '2026-W02',
+    summary: null,
+    records: [page],
+    runs: [],
+    sampling: { axe: 0, alfa: 100 },
+    generatedAt: '2026-01-09T12:00:00.000Z',
+    synthetic: true,
+  });
+  assert.equal(coverage.counts.sourceObservations, 3);
+  assert.equal(coverage.counts.deduplicatedRepeats.alfa.failed, 0);
+  assert.equal(coverage.counts.assertions, 3, 'three retained ALFA outcomes are three observations');
+  const assertions = earl['@graph'].filter((node) => node['@type'] === 'earl:Assertion');
+  assert.equal(assertions.length, 3);
+  assert.equal(new Set(assertions.map((node) => node['@id'])).size, 3);
+  assert.ok(assertions.every((node) => node['vital:resolution'] === 'unresolved'));
+  assert.ok(assertions.every((node) => node['earl:result']['earl:pointer'] === undefined));
 });
 
 test('EARL export: the assertion cap is visible, counted and partial', () => {
@@ -414,6 +457,10 @@ test('EARL export: sensitive URL query values are redacted in subjects, pointers
   assert.equal(assertion['vital:urlRedacted'], true);
   assert.ok(assertion['earl:result']['earl:pointer']['ptr:reference']['@id'].includes('token=[REDACTED]'));
   assert.ok(!JSON.stringify(coverage.scope.testedPages).includes('SECRET_TOKEN'));
+  assert.ok(!JSON.stringify(coverage).includes('SECRET_TOKEN'), 'the whole published coverage manifest is redacted');
+  assert.ok(!JSON.stringify(coverage).includes('#frag'));
+  const capRow = coverage.caps.sourceCapped.byRule.find((row) => row.pageId === 'fixture-form');
+  assert.ok(capRow.url.includes('token=[REDACTED]'));
   assert.equal(coverage.counts.redactedUrls > 0, true);
 });
 
