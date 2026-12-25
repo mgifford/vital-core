@@ -394,3 +394,20 @@ test('config: interactive_charts is off unless set to true, and must be a boolea
   assert.equal(loadConfig('interactive_charts: true\ntargets:\n  - domain: example.gov\n').interactiveCharts, true);
   assert.throws(() => loadConfig('interactive_charts: "yes"\ntargets:\n  - domain: example.gov\n'), /interactive_charts must be true or false/);
 });
+
+test('config: weekly_report_comment is fleet-level and defaults to legacy append', () => {
+  assert.equal(loadConfig('targets:\n  - domain: example.gov\n').weeklyReportComment.mode, 'append');
+  const c = loadConfig(`
+weekly_report_comment:
+  mode: update
+  issue: 118
+  issue_title: Weekly scan reports
+targets:
+  - domain: example.gov
+`);
+  assert.deepEqual(c.weeklyReportComment, {
+    mode: 'update', issue: 118, issueTitle: 'Weekly scan reports',
+  });
+  assert.throws(() => loadConfig('weekly_report_comment:\n  mode: nope\ntargets:\n  - domain: example.gov\n'), /weekly_report_comment\.mode/);
+  assert.throws(() => loadConfig('weekly_report_comment:\n  issue: 0\ntargets:\n  - domain: example.gov\n'), /positive integer/);
+});

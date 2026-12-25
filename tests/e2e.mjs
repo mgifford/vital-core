@@ -949,10 +949,12 @@ try {
   }
 
   const comment = run('src/issue-comment.js', [], '2026-W24');
-  assert(comment.includes('localhost: 2026-W24') && comment.includes('Median axe violations'), 'issue comment generated with deltas');
-  assert(comment.includes('Coverage (kept separate from accessibility)'), 'weekly comment separates coverage from accessibility');
-  assert(comment.includes('Accessibility on matched pages only'), 'weekly comment labels its matched-page accessibility comparison');
-  assert(comment.includes('Scan week: **2026-W24** · Comparison week: **2026-W23**'), 'weekly comment labels the scan and comparison weeks');
+  assert(comment.startsWith('<!-- vital:weekly-report week=2026-W24 -->'), 'weekly comment carries its stable week marker');
+  assert(comment.includes('## Weekly report: 2026-W24'), 'weekly report heading names the reporting week');
+  assert(comment.includes('| localhost | 2026-W24 | 2026-W23 |'), 'weekly report table names its scan and comparison weeks');
+  assert(comment.includes('### Significant changes') && comment.includes('### Coverage') && comment.includes('### Engine versions'), 'weekly report leads with changes, coverage and versions');
+  assert(comment.includes('### Recommended manual verification') && comment.includes('### Detailed evidence'), 'weekly report includes verification steps and evidence links');
+  assert(comment.includes('/reports/localhost/2026-W24/index.html'), 'weekly report links the full HTML report');
 
   // --- Unlisted: the same site, set to `unlisted: true`, keeps its data and
   // its report pages but drops out of everything that lists sites.
@@ -981,7 +983,7 @@ try {
   assert(!JSON.parse(read('api', 'v1', 'archives', 'index.json')).domains.some((d) => d.domain === 'localhost') && fs.existsSync(docs('api', 'v1', 'localhost', 'archives.json')), 'unlisted: the archive index leaves it out; its own archives.json stays');
   assert(!read('llms.txt').includes('localhost') && !read('api', 'catalog.json').includes('localhost'), 'unlisted: llms.txt and the API catalog do not mention it');
   assert(!fs.existsSync(docs('api', 'v1', 'localhost', 'url-index.json')) && (!fs.existsSync(docs('url-lookup.html')) || !read('url-lookup.html').includes('localhost')), 'unlisted: the URL lookup does not offer it');
-  assert(!run('src/issue-comment.js', [], '2026-W24').includes('localhost: 2026-W24'), 'unlisted: the weekly issue comment leaves it out');
+  assert(!run('src/issue-comment.js', [], '2026-W24').includes('| localhost |'), 'unlisted: the weekly issue comment leaves it out');
 
   // --- Opt-in EARL 1.0 JSON-LD export (issue #401) is off unless a target asks.
   assert(!fs.existsSync(docs('reports', 'localhost', '2026-W24', 'earl.jsonld')), 'earl off: no earl.jsonld is written');
