@@ -295,17 +295,25 @@ export function buildTechnologyCohortDataset({
           continue;
         }
       }
-      candidates.push({ identity, record });
+      candidates.push({ identity, record, week });
     }
   }
 
   // One page can appear more than once in an input extract. Keep one
-  // observation per (site, page, week) — the latest scannedAt wins — and
-  // disclose the rest as duplicatePage omissions rather than double-counting
-  // the page-level denominator.
+  // observation per (site, page, week, render context, engine versions) — the
+  // latest scannedAt wins — and disclose the rest as duplicatePage omissions
+  // rather than double-counting the page-level denominator. Context and
+  // versions are part of the key because they are otherwise separate strata.
   const byPage = new Map();
   for (const candidate of candidates) {
-    const pageKey = `${candidate.identity.key}\u0000${candidate.record.pageId ?? candidate.record.url ?? ''}\u0000${candidate.record.week ?? ''}`;
+    const versions = `${candidate.record.axe?.version ?? ''}\u0000${candidate.record.alfa?.version ?? ''}`;
+    const pageKey = [
+      candidate.identity.key,
+      candidate.record.pageId ?? candidate.record.url ?? '',
+      candidate.week ?? '',
+      cohortContextKey(candidate.record) ?? '',
+      versions,
+    ].join('\u0000');
     const existing = byPage.get(pageKey);
     if (!existing) {
       byPage.set(pageKey, candidate);
@@ -392,7 +400,7 @@ function parseTechnologySpec(technology) {
   if (!technology || typeof technology !== 'object') throw new TypeError('technology cohort: technology is required');
   const name = trimString(technology.name);
   if (!name) throw new TypeError('technology cohort: technology.name is required');
-  if (Object.prototype.hasOwnProperty.call(technology, 'version')) {
+  if (Object.prototype.hasOwnProperty.call(technology, 'version') && technology.version !== undefined) {
     const rawVersion = technology.version;
     if (rawVersion != null && typeof rawVersion !== 'string' && typeof rawVersion !== 'number') {
       throw new TypeError('technology cohort: technology.version must be a string, number or null');
@@ -511,9 +519,12 @@ function buildStratum({ allPages, pages, technology, finding, minSites, minPages
   const statusReasons = [];
   let status = 'comparable';
   if (eligiblePages === 0) {
-    if (pages.some((page) => page.technologies.state !== 'collected')) {
+    if (!pages.some((page) => page.technologies.state === 'collected')) {
       status = 'all-unknown';
       statusReasons.push('no page in this stratum has collected technology evidence');
+    } else if (exclusions.technologyOtherVersion > 0) {
+      status = 'no-comparable-pages';
+      statusReasons.push('no comparable page matches the requested technology version cohort');
     } else {
       status = 'no-comparable-pages';
       statusReasons.push('no eligible page has both a collected technology observation and an executed engine result');

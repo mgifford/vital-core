@@ -327,6 +327,14 @@ test('technology cohorts: version selection keeps unknown-version distinct, and 
   assert.equal(numericVersion.technology.versionMatch, 'exact-version');
   assert.equal(numericVersion.strata[0].siteLevel.withTech.denominator, 1);
 
+  const omittedVersion = compareTechnologyCohort(dataset, {
+    technology: { name: 'Drupal', version: undefined },
+    finding: 'alfa:sia-r73',
+    minSites: 1,
+    minPages: 1,
+  });
+  assert.equal(omittedVersion.technology.versionMatch, 'any');
+
   const unknown = compareTechnologyCohort(dataset, {
     technology: { name: 'Drupal', version: null },
     finding: 'alfa:sia-r73',
@@ -435,4 +443,18 @@ test('technology cohorts: duplicate page records collapse to the latest scan and
   assert.deepEqual(stratum.pageLevel.withTech, { numerator: 1, denominator: 1, prevalence: 1 });
   assert.deepEqual(stratum.pageLevel.withoutTech, { numerator: 0, denominator: 1, prevalence: 0 });
   assert.deepEqual(stratum.siteLevel.withTech, { numerator: 1, denominator: 1, prevalence: 1 });
+});
+
+test('technology cohorts: duplicate-page collapse keeps different render contexts as separate observations', () => {
+  const light = syntheticPageRecord('dup-context.test', { context: 'light', finding: true });
+  const dark = syntheticPageRecord('dup-context.test', { context: 'dark', finding: true });
+  const dataset = buildTechnologyCohortDataset({
+    sites: [{ key: 'dup-context.test', records: [light, dark] }],
+    reportingWeek: SYNTHETIC_FLEET_WEEK,
+  });
+  assert.equal(dataset.coverage.pagesInput, 2);
+  assert.equal(dataset.coverage.pagesIncluded, 2);
+  assert.equal(dataset.coverage.excludedPages.duplicatePage, 0);
+  const comparison = compareTechnologyCohort(dataset, { technology: 'Drupal', finding: 'alfa:sia-r73' });
+  assert.equal(comparison.strata.length, 2);
 });

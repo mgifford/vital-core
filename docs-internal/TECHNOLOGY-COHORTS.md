@@ -91,10 +91,12 @@ These are excluded, never counted as a comparison negative.
 
 Two raw input shapes are also excluded and disclosed: a raw unchanged-page
 stub (`unchanged: true`) has no own technology/engine detail and is counted
-as `unchangedStub`; a repeated record for the same `(siteKey, pageId, week)`
-is collapsed to the latest `scannedAt` and the other is counted as
-`duplicatePage`, so it cannot double the page denominator. A page has one
-vote at page level and its site has one vote at site level.
+as `unchangedStub`; a repeated record for the same `(siteKey, pageId, week,
+render context, engine versions)` is collapsed to the latest `scannedAt` and
+the other is counted as `duplicatePage`, so it cannot double the page
+denominator. Records that differ by render context or engine version are not
+collapsed because they belong to different strata. A page has one vote at
+page level and its site has one vote at site level.
 
 Pass raw page files to this slice. `resolvePageRecord()` intentionally
 replaces an unchanged stub's `week`/`scannedAt` with the current run's
