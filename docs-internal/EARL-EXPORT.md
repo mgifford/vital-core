@@ -211,8 +211,11 @@ Schema version: `vital-core-earl-coverage/1`. The important sections are:
   artifact names, run IDs, page-detail availability, and
   `sourceLineageId` (a deterministic hash of the page-record snapshot,
   including each record's content fingerprint so an edited count or rule
-  invalidates a previously linked export). Run-scoped exports are validated
-  against the records for their recorded `source.runId`.
+  invalidates a previously linked export). `scope.runScoped` records whether
+  the export was explicitly limited by `--run-id`; only those exports are
+  validated against the record subset for their recorded `source.runId`. A
+  single-run full week is still a full-week export and is invalidated when
+  another run adds records.
 - `scope`: target/fleet identity, carried-forward state, collection timestamps,
   run IDs, page-state counts, tested pages and engine list, and run errors
   with timeout/other counts. Page states distinguish `blocked`, `nonHtml`,

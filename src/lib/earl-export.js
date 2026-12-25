@@ -1638,6 +1638,8 @@ export function buildEarlExport(input = {}) {
       collection: scanContext,
       runIds,
       runId: source.runId,
+      runScoped: runId != null,
+      requestedRunId: runId ?? null,
       pages: pageStates,
       testedPages,
       runErrors: {

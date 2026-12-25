@@ -13,7 +13,7 @@ import {
   removeEarlArtifacts,
   resolveEarlWeek,
 } from '../../src/lib/earl-export-source.js';
-import { writeEarlArtifacts } from '../../src/lib/earl-export.js';
+import { buildEarlExport, writeEarlArtifacts } from '../../src/lib/earl-export.js';
 import { parseArgs } from '../../scripts/export-earl.js';
 
 const FIXTURE_URL = new URL('../fixtures/earl-export/synthetic-run.json', import.meta.url);
@@ -186,6 +186,27 @@ test('earl source: currentEarlLink validates lineage and removeEarlArtifacts cle
     const runLink = currentEarlLink(runDir, { target, week: f.week, records: loaded.records });
     assert.ok(runLink);
     assert.equal(runLink.assertionCount, 8);
+
+    // A full-week export that happened when the week had only one run is NOT
+    // run-scoped. When another run adds records, it must become stale.
+    const singleRunDir = path.join(root, 'single-run-full-week');
+    const runARecords = f.records.filter((record) => record.runId === 'synthetic-run-a');
+    const singleRunWeek = buildEarlExport({
+      target,
+      week: f.week,
+      requestedWeek: f.week,
+      summary: f.summary,
+      records: runARecords,
+      runs: f.runs,
+      sampling: f.sampling,
+      generatedAt: f.generatedAt,
+      synthetic: true,
+    });
+    assert.equal(singleRunWeek.coverage.scope.runScoped, false);
+    assert.equal(singleRunWeek.coverage.source.runId, 'synthetic-run-a');
+    writeEarlArtifacts(singleRunDir, singleRunWeek);
+    assert.ok(currentEarlLink(singleRunDir, { target, week: f.week, records: runARecords }));
+    assert.equal(currentEarlLink(singleRunDir, { target, week: f.week, records: loaded.records }), null);
 
     assert.ok(readEarlArtifactCoverage(reportDir));
     assert.equal(removeEarlArtifacts(reportDir), 2);

@@ -194,7 +194,7 @@ export function currentEarlLink(reportDir, { target, week, records }) {
   if (coverage.schemaVersion !== EARL_COVERAGE_SCHEMA_VERSION) return null;
   if (coverage.source?.week !== week || coverage.source?.targetKey !== (target.key ?? target.domain)) return null;
   if (Array.isArray(records)) {
-    const scopedRunId = coverage.source?.runId ?? null;
+    const scopedRunId = coverage.scope?.runScoped === true ? coverage.source?.runId ?? null : null;
     const scopedRecords = scopedRunId
       ? records.filter((record) => record?.runId === scopedRunId)
       : records;

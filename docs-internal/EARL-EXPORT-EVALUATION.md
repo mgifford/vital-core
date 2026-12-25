@@ -128,9 +128,16 @@ non-blocking findings. All are fixed in this follow-up:
   includes `pageFingerprint(record)` for the record content, so editing a
   count/cap while keeping `runId`/`scannedAt` invalidates the old link. Test
   added.
-- **N2 — `--run-id` exports were never linkable as current.** `currentEarlLink`
-  now compares against the record subset for the manifest's
+- **N2 — `--run-id` exports were never linkable as current.** The manifest
+  now records `scope.runScoped`/`requestedRunId`, and `currentEarlLink`
+  compares a run-scoped export against the record subset for its
   `source.runId`. Added a run-scoped round-trip test.
+- **N4 — a single-run full-week export was indistinguishable from a
+  run-scoped one.** A follow-up check showed that adding a second run could
+  leave the old one-run full-week export linkable. Only an explicit
+  `scope.runScoped: true` export now uses run-subset comparison; a single-run
+  full week is invalidated when another run adds records. Regression test
+  added.
 - **N3 — this record's cantTell split and dedupe wording were inaccurate.**
   Corrected: 2,081 aggregate-only cantTell = 442 axe + 1,639 ALFA; all 3,032
   retained source examples are assertions after the B1 fix; the
@@ -163,7 +170,7 @@ For reproduction, the evaluated healthcare export used
 `--generated-at 2026-12-25T03:00:00.000Z` and had these SHA-256 hashes:
 
 - `earl.jsonld`: `ff9ed7666a3a904a61783553215846d08ee6280212c947cd095ad02498be7c13`
-- `earl-coverage.json`: `a38e7a16842176134daaa410d64e0c69f931b293a7785df66e7f9495d4034d55`
+- `earl-coverage.json`: `8a4e0fe3f4a2ef6e64038e4122cce1d9bc64bc4bd07e14883518c6d298070cf9`
 
 The data snapshot commit is `9291b7d5bd9ace8be32ddbca5a218d447a054a6a`. A
 reviewer can reproduce the input with a sparse checkout of
