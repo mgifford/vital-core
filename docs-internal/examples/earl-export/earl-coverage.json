@@ -9,7 +9,7 @@
     "coverageSchemaVersion": "vital-core-earl-coverage/1",
     "jsonldContextVersion": "vital-core-earl-context/1",
     "extensionNamespace": "https://mgifford.github.io/vital-core/ns/earl#",
-    "assertionIdProfile": "vital-core-earl-assertion/v1"
+    "assertionIdProfile": "vital-core-earl-assertion/v2"
   },
   "status": "partial",
   "statusReasons": [
@@ -40,10 +40,10 @@
       "synthetic-run-b"
     ],
     "runId": null,
-    "sourceLineageId": "vcs-0c4f72e40e6b36afd00c9379b1803fbd",
+    "sourceLineageId": "vcs-cbf9d2f27ab58ec2733cd5ba36beced7",
     "lineage": {
       "type": "vital-core-weekly-page-records",
-      "sourceLineageId": "vcs-0c4f72e40e6b36afd00c9379b1803fbd",
+      "sourceLineageId": "vcs-cbf9d2f27ab58ec2733cd5ba36beced7",
       "summaryWeek": "2026-W02",
       "summaryGeneratedAt": "2026-01-09T11:00:00.000Z",
       "recordCount": 6,
@@ -82,6 +82,8 @@
       "synthetic-run-b"
     ],
     "runId": null,
+    "runScoped": false,
+    "requestedRunId": null,
     "pages": {
       "records": 6,
       "eligible": 3,

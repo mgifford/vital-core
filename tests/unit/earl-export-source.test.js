@@ -13,7 +13,7 @@ import {
   removeEarlArtifacts,
   resolveEarlWeek,
 } from '../../src/lib/earl-export-source.js';
-import { writeEarlArtifacts } from '../../src/lib/earl-export.js';
+import { buildEarlExport, writeEarlArtifacts } from '../../src/lib/earl-export.js';
 import { parseArgs } from '../../scripts/export-earl.js';
 
 const FIXTURE_URL = new URL('../fixtures/earl-export/synthetic-run.json', import.meta.url);
@@ -170,6 +170,43 @@ test('earl source: currentEarlLink validates lineage and removeEarlArtifacts cle
     const changed = loaded.records.map((record) => ({ ...record }));
     changed[0] = { ...changed[0], scannedAt: '2026-01-10T00:00:00.000Z' };
     assert.equal(currentEarlLink(reportDir, { target, week: f.week, records: changed }), null);
+
+    // Content changes with identical metadata also invalidate the lineage.
+    const edited = structuredClone(loaded.records);
+    const editedPage = edited.find((record) => record.pageId === 'fixture-form');
+    editedPage.axe.violationCount += 1;
+    assert.equal(currentEarlLink(reportDir, { target, week: f.week, records: edited }), null);
+
+    // A run-scoped export remains linkable when the report is rebuilt from
+    // the full week's records: lineage is checked against that run's subset.
+    const runDir = path.join(root, 'run-scoped-report');
+    const runScoped = buildEarlExportForTarget({ ...input, runId: 'synthetic-run-a' });
+    assert.equal(runScoped.coverage.counts.assertions, 8);
+    writeEarlArtifacts(runDir, runScoped);
+    const runLink = currentEarlLink(runDir, { target, week: f.week, records: loaded.records });
+    assert.ok(runLink);
+    assert.equal(runLink.assertionCount, 8);
+
+    // A full-week export that happened when the week had only one run is NOT
+    // run-scoped. When another run adds records, it must become stale.
+    const singleRunDir = path.join(root, 'single-run-full-week');
+    const runARecords = f.records.filter((record) => record.runId === 'synthetic-run-a');
+    const singleRunWeek = buildEarlExport({
+      target,
+      week: f.week,
+      requestedWeek: f.week,
+      summary: f.summary,
+      records: runARecords,
+      runs: f.runs,
+      sampling: f.sampling,
+      generatedAt: f.generatedAt,
+      synthetic: true,
+    });
+    assert.equal(singleRunWeek.coverage.scope.runScoped, false);
+    assert.equal(singleRunWeek.coverage.source.runId, 'synthetic-run-a');
+    writeEarlArtifacts(singleRunDir, singleRunWeek);
+    assert.ok(currentEarlLink(singleRunDir, { target, week: f.week, records: runARecords }));
+    assert.equal(currentEarlLink(singleRunDir, { target, week: f.week, records: loaded.records }), null);
 
     assert.ok(readEarlArtifactCoverage(reportDir));
     assert.equal(removeEarlArtifacts(reportDir), 2);
