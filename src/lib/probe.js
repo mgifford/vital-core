@@ -100,8 +100,10 @@ export function extractTitle(html) {
   const m = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(String(html ?? ''));
   if (!m) return null;
   const text = m[1]
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&nbsp;/g, ' ')
+    // Last, so "&amp;lt;" becomes "&lt;" and is not decoded twice.
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ').trim();
   return text ? text.slice(0, 120) : null;
 }

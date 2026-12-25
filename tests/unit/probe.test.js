@@ -161,3 +161,7 @@ test('describeNetworkError: plain words for the common connection failures', () 
   assert.equal(describeNetworkError('CERT_HAS_EXPIRED'), 'TLS certificate problem: CERT_HAS_EXPIRED');
   assert.equal(describeNetworkError('EHOSTUNREACH'), 'network error: EHOSTUNREACH');
 });
+
+test('extractTitle: decodes entities once, not twice', () => {
+  assert.equal(extractTitle('<title>Using &amp;lt;main&amp;gt;</title>'), 'Using &lt;main&gt;');
+});
