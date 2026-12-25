@@ -47,9 +47,10 @@ export async function discoverFromSitemaps(origin, host, userAgent, cap = 20000,
 
 function decodeEntities(s) {
   return s
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+    .replace(/&#39;/g, "'")
+    // Last, so "&amp;lt;" becomes "&lt;" and is not decoded twice.
+    .replace(/&amp;/g, '&');
 }
