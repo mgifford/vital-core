@@ -7,6 +7,8 @@ history, retention or finding IDs. It was written to coordinate with
 [Open Scans #526](https://github.com/mgifford/open-scans/issues/526) and the
 [open-scans EARL implementation PR](https://github.com/mgifford/open-scans/pull/529);
 the shared vocabulary and fixture correspondence are documented below.
+The first mechanical evaluation record (same-agent, not independent sign-off)
+is in [EARL-EXPORT-EVALUATION.md](EARL-EXPORT-EVALUATION.md).
 
 EARL 1.0 is a W3C Working Group Note, not a Recommendation. One assertion
 means one engine explicitly reported one outcome for one native rule on one

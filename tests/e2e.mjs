@@ -994,6 +994,8 @@ try {
   const earlCoverage = JSON.parse(fs.readFileSync(path.join(earlReportDir, 'earl-coverage.json'), 'utf8'));
   assert(earlCoverage.schemaVersion === 'vital-core-earl-coverage/1' && earlCoverage.counts.assertions > 0, `earl on: coverage describes a week with explicit assertions (${earlCoverage.counts.assertions})`);
   assert(earlCoverage.reconciliation.countsReconcile === true, 'earl on: per-engine native counts reconcile with assertions, caps and aggregate-only counts');
+  const storedSummary = JSON.parse(fs.readFileSync(path.join(SANDBOX, 'data', 'localhost', '2026-W24', 'summary.json'), 'utf8'));
+  assert(earlCoverage.source.summaryGeneratedAt === storedSummary.generatedAt, 'earl on: summaryGeneratedAt names the stored summary artifact');
   const earlReport = fs.readFileSync(path.join(earlReportDir, 'accessible.html'), 'utf8');
   assert(/href="earl\.jsonld"/.test(earlReport) && /href="earl-coverage\.json"/.test(earlReport), 'earl on: the accessibility report has static download links (no JavaScript needed)');
   assert(/EARL 1\.0 JSON-LD evidence export/.test(earlReport) && /not a conformance claim/.test(earlReport), 'earl on: the link is labelled as an exchange export, not a conformance claim');
