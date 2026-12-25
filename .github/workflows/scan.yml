@@ -173,7 +173,7 @@ jobs:
             " >> "$GITHUB_OUTPUT"
           else
             # list-scan-domains.js reads every domain's state to skip
-            # domains with no budget left.
+            # domains with no budget left or in a blocked cooldown.
             node scripts/state-release.js download-all
             node scripts/list-scan-domains.js
           fi

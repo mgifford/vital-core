@@ -5,7 +5,7 @@ import { normalizeUrl, pageId, registrableDomain, isThirdParty } from '../../src
 import { isoWeekOf, previousWeekOf } from '../../src/lib/week.js';
 import { parseRobots } from '../../src/lib/robots.js';
 import { discoverFromSitemaps } from '../../src/lib/sitemap.js';
-import { addPage, pickBatch, weeklyCapFor, budgetStatus } from '../../src/lib/state.js';
+import { addPage, pickBatch, weeklyCapFor, budgetStatus, cooldownUntil } from '../../src/lib/state.js';
 import { resolveWcag, severityFor, classifyFinding } from '../../src/lib/wcag.js';
 import { buildUrlFilter } from '../../src/lib/urls.js';
 import { buildBugReports, bugReportToMarkdown } from '../../src/lib/bug-report.js';
@@ -280,6 +280,17 @@ test('budgetStatus: cap reached vs frontier empty vs runnable', () => {
   const unseededStatus = budgetStatus({ domain: 'x', seededAt: null, pages: {} }, '2026-W24', target);
   assert.equal(unseededStatus.remaining, 3);
   assert.equal(unseededStatus.frontierEmpty, false);
+});
+
+test('cooldownUntil: skips a blocked domain until its probe week, across a year boundary', () => {
+  const blocked = { blockedCooldown: { nextProbeWeek: '2027-W02' } };
+  assert.equal(cooldownUntil(blocked, '2026-W53'), '2027-W02');
+  assert.equal(cooldownUntil(blocked, '2027-W01'), '2027-W02');
+  // The probe week must run, or a blocked domain would never recover.
+  assert.equal(cooldownUntil(blocked, '2027-W02'), null);
+  assert.equal(cooldownUntil(blocked, '2027-W03'), null);
+  assert.equal(cooldownUntil({}, '2026-W53'), null);
+  assert.equal(cooldownUntil({ blockedCooldown: null }, '2026-W53'), null);
 });
 
 test('addPage: priority promotes an existing page without duplicating', () => {

@@ -123,6 +123,16 @@ export function weeklyCapFor(target) {
 }
 
 /**
+ * The ISO week of the next probe while a domain is in a blocked cooldown, or
+ * null when it may be visited. In the probe week itself the domain must run:
+ * that probe is how it leaves the cooldown.
+ */
+export function cooldownUntil(state, week) {
+  const nextProbeWeek = state.blockedCooldown?.nextProbeWeek;
+  return nextProbeWeek && week < nextProbeWeek ? nextProbeWeek : null;
+}
+
+/**
  * Whether a domain has anything left to do this week: budget remaining
  * under its weekly cap, AND at least one scannable page in the frontier
  * (not already scanned this week, not past the fail threshold). Used by
