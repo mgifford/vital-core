@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { chromium } from 'playwright';
 import { loadConfig, getTarget, DIRS } from './lib/config.js';
 import { normalizeUrl, pageId, buildUrlFilter, resolveUrlPatterns } from './lib/urls.js';
-import { loadState, saveState, addPage, pickBatch, weeklyCapFor, canonicalizeState } from './lib/state.js';
+import { loadState, saveState, addPage, pickBatch, weeklyCapFor, canonicalizeState, cooldownUntil } from './lib/state.js';
 import { resolveCanonicalOrigin } from './lib/canonical.js';
 import { detectBlock } from './lib/access.js';
 import { cookieNames } from './lib/probe.js';
@@ -98,12 +98,14 @@ const logMemory = (phase) => {
 logMemory('start');
 
 const state = loadState(target.key, target.domain);
-const blockedCooldown = state.blockedCooldown;
-if (blockedCooldown?.nextProbeWeek && week < blockedCooldown.nextProbeWeek) {
-  log(`blocked cooldown: next probe ${blockedCooldown.nextProbeWeek}; no requests this run`);
+// Scheduled runs skip these domains in list-scan-domains.js; this covers
+// single-domain dispatches and local runs.
+const cooldownWeek = cooldownUntil(state, week);
+if (cooldownWeek) {
+  log(`blocked cooldown: next probe ${cooldownWeek}; no requests this run`);
   process.exit(0);
 }
-const probeOnly = Boolean(blockedCooldown?.nextProbeWeek && week >= blockedCooldown.nextProbeWeek);
+const probeOnly = Boolean(state.blockedCooldown?.nextProbeWeek);
 
 // --- Canonical origin -------------------------------------------------
 // The scheme and host the homepage redirects to. Every same-site URL is
