@@ -381,6 +381,7 @@ See [AGENTS.md](AGENTS.md) for development and evidence requirements.
 - [Finding Evidence Roadmap](docs-internal/FINDING-EVIDENCE-ROADMAP.md): Element evidence, component attribution, inspection, and reproduction.
 - [WCAG-EM and ACR](docs-internal/WCAG-EM.md): Evaluation artifact distinctions and limitations.
 - [EARL 1.0 JSON-LD export](docs-internal/EARL-EXPORT.md): Opt-in, bounded exchange of explicit accessibility observations and coverage limits.
+- [Technology-cohort analysis](docs-internal/TECHNOLOGY-COHORTS.md): Offline denominator core for the #402 fleet research view.
 - [Retention Runbook](docs-internal/RETENTION-RUNBOOK.md): Data preservation, verified archives, and authorized pruning.
 - [Accessibility Statement](ACCESSIBILITY.md).
 - [Sustainability Statement](SUSTAINABILITY.md).
