@@ -278,6 +278,14 @@ export function resolveWcag(engine, { tags = [], ruleId } = {}) {
   return out;
 }
 
+/** Detail for one WCAG success criterion, or null when it is not in this build's table. */
+export function wcagCriterion(sc) {
+  const entry = WCAG_CRITERIA[sc];
+  if (!entry) return null;
+  const [name, level, wcag_version] = entry;
+  return { sc, name, level, wcag_version };
+}
+
 /**
  * Classify a finding's relationship to WCAG requirements for filtering.
  * Returns one of:

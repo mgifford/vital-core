@@ -1,0 +1,554 @@
+{
+  "schemaVersion": "vital-core-earl-coverage/1",
+  "generatedAt": "2026-01-09T12:00:00.000Z",
+  "synthetic": true,
+  "exporter": {
+    "name": "vital-core",
+    "module": "src/lib/earl-export.js",
+    "exportSchemaVersion": "vital-core-earl/1",
+    "coverageSchemaVersion": "vital-core-earl-coverage/1",
+    "jsonldContextVersion": "vital-core-earl-context/1",
+    "extensionNamespace": "https://mgifford.github.io/vital-core/ns/earl#",
+    "assertionIdProfile": "vital-core-earl-assertion/v1"
+  },
+  "status": "partial",
+  "statusReasons": [
+    "alfa: 1 page(s) skipped (page-too-large)",
+    "alfa: 1 eligible page(s) have no engine result",
+    "source example cap omitted 12 failed observation(s); see counts.sourceCapOmitted",
+    "some native counts are aggregate-only and cannot be emitted as named assertions",
+    "2 run error(s): 1 timeout, 1 other",
+    "1 page(s) were blocked/refused and not audited",
+    "1 page(s) were non-HTML and not audited",
+    "1 page(s) returned an HTTP error and were not audited"
+  ],
+  "source": {
+    "targetKey": "example.invalid",
+    "domain": "example.invalid",
+    "week": "2026-W02",
+    "requestedWeek": "2026-W02",
+    "summaryArtifact": "data/example.invalid/2026-W02/summary.json",
+    "pageRecordsArtifact": "data/example.invalid/2026-W02/pages/",
+    "runLogsArtifact": "data/example.invalid/2026-W02/runs/",
+    "reportArtifact": "reports/example.invalid/2026-W02/index.html",
+    "snapshotArtifact": "api/v1/example.invalid/snapshot.json",
+    "summaryGeneratedAt": "2026-01-09T11:00:00.000Z",
+    "pageDetailAvailable": true,
+    "pageRecordCount": 6,
+    "runIds": [
+      "synthetic-run-a",
+      "synthetic-run-b"
+    ],
+    "runId": null,
+    "sourceLineageId": "vcs-0c4f72e40e6b36afd00c9379b1803fbd",
+    "lineage": {
+      "type": "vital-core-weekly-page-records",
+      "sourceLineageId": "vcs-0c4f72e40e6b36afd00c9379b1803fbd",
+      "summaryWeek": "2026-W02",
+      "summaryGeneratedAt": "2026-01-09T11:00:00.000Z",
+      "recordCount": 6,
+      "runIds": [
+        "synthetic-run-a",
+        "synthetic-run-b"
+      ]
+    }
+  },
+  "scope": {
+    "target": {
+      "key": "example.invalid",
+      "domain": "example.invalid"
+    },
+    "fleet": {
+      "name": "vital-core",
+      "profile": "synthetic-fixture"
+    },
+    "week": "2026-W02",
+    "requestedWeek": "2026-W02",
+    "carriedForward": {
+      "isCarriedForward": false,
+      "included": false,
+      "excluded": false,
+      "requestedWeek": "2026-W02",
+      "dataWeek": "2026-W02",
+      "candidateAssertionsExcluded": 0
+    },
+    "collection": {
+      "generatedAt": "2026-01-09T12:00:00.000Z",
+      "collectedAt": "2026-01-03T07:08:05.000Z",
+      "firstScannedAt": "2026-01-02T03:04:05.000Z"
+    },
+    "runIds": [
+      "synthetic-run-a",
+      "synthetic-run-b"
+    ],
+    "runId": null,
+    "pages": {
+      "records": 6,
+      "eligible": 3,
+      "audited": 3,
+      "successfulZeroFindings": 1,
+      "blocked": 1,
+      "nonHtml": 1,
+      "httpError": 1,
+      "notAudited": 0,
+      "byEngine": {
+        "axe": {
+          "executed": 3,
+          "skipped": 0,
+          "notSampled": 0,
+          "notApplicable": 3,
+          "notExecuted": 0
+        },
+        "alfa": {
+          "executed": 1,
+          "skipped": 1,
+          "notSampled": 0,
+          "notApplicable": 3,
+          "notExecuted": 1
+        }
+      },
+      "deferred": 0,
+      "engineSkipped": 1,
+      "timeouts": 1,
+      "errors": 1
+    },
+    "testedPages": [
+      {
+        "pageId": "fixture-dialog",
+        "url": "https://example.invalid/dialog",
+        "runId": "synthetic-run-b",
+        "scannedAt": "2026-01-03T07:04:05.000Z",
+        "engines": [
+          "axe-core",
+          "alfa"
+        ]
+      },
+      {
+        "pageId": "fixture-form",
+        "url": "https://example.invalid/form",
+        "runId": "synthetic-run-a",
+        "scannedAt": "2026-01-02T03:04:05.000Z",
+        "engines": [
+          "axe-core"
+        ]
+      },
+      {
+        "pageId": "fixture-large",
+        "url": "https://example.invalid/large",
+        "runId": "synthetic-run-b",
+        "scannedAt": "2026-01-03T07:05:05.000Z",
+        "engines": [
+          "axe-core"
+        ]
+      }
+    ],
+    "runErrors": {
+      "total": 2,
+      "timeout": 1,
+      "other": 1,
+      "items": [
+        {
+          "pageId": "fixture-timeout",
+          "url": "https://example.invalid/slow",
+          "kind": "timeout"
+        },
+        {
+          "pageId": "fixture-reset",
+          "url": "https://example.invalid/reset",
+          "kind": "error"
+        }
+      ]
+    }
+  },
+  "engines": {
+    "requested": [
+      "axe-core",
+      "alfa"
+    ],
+    "engineIds": [
+      "axe",
+      "alfa"
+    ],
+    "versions": {
+      "axe": [
+        "4.14.1"
+      ],
+      "alfa": [
+        "0.117.0"
+      ]
+    },
+    "sampling": {
+      "axe": 1,
+      "alfa": 0.5
+    },
+    "configuration": {
+      "sampling": {
+        "axe": 1,
+        "alfa": 0.5
+      },
+      "browser": null
+    },
+    "execution": {
+      "axe": {
+        "status": "partial",
+        "executedPages": 3,
+        "skippedPages": 0,
+        "notSampledPages": 0,
+        "notApplicablePages": 3,
+        "notExecutedPages": 0
+      },
+      "alfa": {
+        "status": "partial",
+        "executedPages": 1,
+        "skippedPages": 1,
+        "notSampledPages": 0,
+        "notApplicablePages": 3,
+        "notExecutedPages": 1
+      }
+    },
+    "perEngine": {
+      "axe": {
+        "engineKey": "axe-core",
+        "executionStatus": "partial",
+        "executedPages": 3,
+        "zeroResultPages": 1,
+        "failedPages": 2,
+        "skippedPages": 0,
+        "skippedReasons": {},
+        "notSampledPages": 0,
+        "notApplicablePages": 3,
+        "notExecutedPages": 0,
+        "versions": [
+          "4.14.1"
+        ],
+        "executedWithoutVersionPages": 0,
+        "samplingRate": 1,
+        "nativeCounts": {
+          "failed": 12,
+          "cantTell": 1,
+          "passed": 1,
+          "inapplicable": 1,
+          "untested": 1
+        },
+        "assertedCounts": {
+          "failed": 5,
+          "passed": 1,
+          "cantTell": 1,
+          "inapplicable": 1,
+          "untested": 1
+        },
+        "sourceCapOmitted": {
+          "failed": 7,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "exportCapOmitted": {
+          "failed": 0,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "deduplicatedRepeats": {
+          "failed": 0,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "carriedForwardExcluded": {
+          "failed": 0,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "aggregateOnly": {
+          "failed": 0,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "differenceReasons": []
+      },
+      "alfa": {
+        "engineKey": "alfa",
+        "executionStatus": "partial",
+        "executedPages": 1,
+        "zeroResultPages": 0,
+        "failedPages": 1,
+        "skippedPages": 1,
+        "skippedReasons": {
+          "page-too-large": 1
+        },
+        "notSampledPages": 0,
+        "notApplicablePages": 3,
+        "notExecutedPages": 1,
+        "versions": [
+          "0.117.0"
+        ],
+        "executedWithoutVersionPages": 0,
+        "samplingRate": 0.5,
+        "nativeCounts": {
+          "failed": 6,
+          "cantTell": 3,
+          "passed": null,
+          "inapplicable": null,
+          "untested": null
+        },
+        "assertedCounts": {
+          "failed": 1,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "sourceCapOmitted": {
+          "failed": 5,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "exportCapOmitted": {
+          "failed": 0,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "deduplicatedRepeats": {
+          "failed": 0,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "carriedForwardExcluded": {
+          "failed": 0,
+          "passed": 0,
+          "cantTell": 0,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "aggregateOnly": {
+          "failed": 0,
+          "passed": 0,
+          "cantTell": 3,
+          "inapplicable": 0,
+          "untested": 0
+        },
+        "aggregateRuleCounts": {
+          "passedRules": 2
+        },
+        "differenceReasons": [
+          "cantTell: 3 native count(s) have no named explicit source observation (aggregate-only)",
+          "1 page(s) were skipped by this engine: {\"page-too-large\":1}"
+        ]
+      }
+    }
+  },
+  "counts": {
+    "assertions": 10,
+    "assertionsByOutcome": {
+      "failed": 6,
+      "passed": 1,
+      "cantTell": 1,
+      "inapplicable": 1,
+      "untested": 1
+    },
+    "assertionsByEngine": {
+      "axe": {
+        "failed": 5,
+        "passed": 1,
+        "cantTell": 1,
+        "inapplicable": 1,
+        "untested": 1
+      },
+      "alfa": {
+        "failed": 1,
+        "passed": 0,
+        "cantTell": 0,
+        "inapplicable": 0,
+        "untested": 0
+      }
+    },
+    "assertionsByFindingStatus": {
+      "reported": 10,
+      "confirmed": 0
+    },
+    "assertionsByScope": {
+      "element": 8,
+      "page": 2
+    },
+    "sourceObservations": 10,
+    "sourceObservationsAfterDedupe": 10,
+    "sourceObservationsExported": 10,
+    "sourceObservationsNotExported": 0,
+    "explicitOutcomeRecords": 4,
+    "explicitOutcomeRecordsUnusable": 0,
+    "redactedUrls": 0,
+    "deduplicatedRepeats": {
+      "axe": {
+        "failed": 0,
+        "passed": 0,
+        "cantTell": 0,
+        "inapplicable": 0,
+        "untested": 0
+      },
+      "alfa": {
+        "failed": 0,
+        "passed": 0,
+        "cantTell": 0,
+        "inapplicable": 0,
+        "untested": 0
+      }
+    },
+    "sourceCapOmitted": {
+      "axe": {
+        "failed": 7,
+        "passed": 0,
+        "cantTell": 0,
+        "inapplicable": 0,
+        "untested": 0
+      },
+      "alfa": {
+        "failed": 5,
+        "passed": 0,
+        "cantTell": 0,
+        "inapplicable": 0,
+        "untested": 0
+      }
+    },
+    "exportCapOmitted": {
+      "axe": {
+        "failed": 0,
+        "passed": 0,
+        "cantTell": 0,
+        "inapplicable": 0,
+        "untested": 0
+      },
+      "alfa": {
+        "failed": 0,
+        "passed": 0,
+        "cantTell": 0,
+        "inapplicable": 0,
+        "untested": 0
+      }
+    },
+    "aggregateOnlyByEngine": {
+      "axe": {
+        "failed": 0,
+        "passed": 0,
+        "cantTell": 0,
+        "inapplicable": 0,
+        "untested": 0
+      },
+      "alfa": {
+        "failed": 0,
+        "passed": 0,
+        "cantTell": 3,
+        "inapplicable": 0,
+        "untested": 0
+      }
+    },
+    "aggregateOnlyTotal": {
+      "failed": 0,
+      "passed": 0,
+      "cantTell": 3,
+      "inapplicable": 0,
+      "untested": 0
+    },
+    "aggregateOnlyRecords": 3,
+    "carriedForwardAssertionsExcluded": 0,
+    "unreconciledCounts": 0,
+    "locatorResolution": {
+      "resolved": 4,
+      "ambiguous": 2,
+      "unresolved": 3,
+      "unsupported": 0,
+      "unverified": 1
+    },
+    "unresolvedLocators": 6,
+    "unresolvedSelectedAssertions": 6,
+    "pagesWithFindings": 2,
+    "successfulZeroResultPages": 1
+  },
+  "caps": {
+    "maxAssertions": 10000,
+    "candidateAssertions": 10,
+    "exportedAssertions": 10,
+    "omittedAssertions": 0,
+    "truncated": false,
+    "sourceExampleCapPerPageRule": 3,
+    "sourceCapped": {
+      "perPageRuleCap": 3,
+      "byRule": [
+        {
+          "engine": "alfa",
+          "engineId": "alfa",
+          "ruleId": "sia-r66",
+          "pageId": "fixture-dialog",
+          "url": "https://example.invalid/dialog",
+          "reported": 5,
+          "retained": 0,
+          "omitted": 5,
+          "truncated": false
+        },
+        {
+          "engine": "axe-core",
+          "engineId": "axe",
+          "ruleId": "button-name",
+          "pageId": "fixture-form",
+          "url": "https://example.invalid/form",
+          "reported": 10,
+          "retained": 3,
+          "omitted": 7,
+          "truncated": true
+        }
+      ],
+      "totals": {
+        "failed": 12
+      }
+    }
+  },
+  "outcomeVocabulary": {
+    "failed": "earl:failed",
+    "passed": "earl:passed",
+    "cantTell": "earl:cantTell",
+    "inapplicable": "earl:inapplicable",
+    "untested": "earl:untested",
+    "note": "Absent evidence is not a pass. Only explicit engine outcomes are asserted; aggregate counts never become named assertions."
+  },
+  "reconciliation": {
+    "countsReconcile": true,
+    "policy": "nativeCounts = assertions + exportCapOmitted + deduplicatedRepeats + sourceCapOmitted + aggregateOnly + carriedForwardExcluded (where the native count is known)",
+    "everyAssertionHasSource": true,
+    "everyAssertionHasOutcome": true,
+    "everyAssertionHasToolSubjectTest": true,
+    "sourceDescriptorsAccountedFor": true,
+    "aggregateOnlyCountsAreNotAssertions": true
+  },
+  "limitations": [
+    "EARL 1.0 is a W3C Working Group Note, not a Recommendation.",
+    "An assertion is one engine explicitly reporting one native-rule outcome for one page. It is not a WCAG conformance claim.",
+    "An engine absence, aggregate count, skipped page, blocked page or run error is not a pass. No node-level pass is created from a count.",
+    "Current axe and ALFA adapters store at most three failure examples per rule per page. Counts beyond retained examples are reported as sourceCapOmitted, never as fictitious targets.",
+    "ALFA examples are serialized node descriptions, not selectors; their locators stay unresolved and no pointer is fabricated.",
+    "Per-engine sampling is weekly and deterministic; pages outside an engine sample are not tested by that engine.",
+    "ACT mappings are source-derived and not version-verified; WCAG mappings are engine-reported or metadata-derived. Both are linked separately and never used as earl:test equivalence assertions.",
+    "A historical or carried-forward export keeps the original observation dates. Carried-forward assertions are excluded by default.",
+    "These records are a synthetic fixture, not a real accessibility evaluation."
+  ],
+  "independentEvaluationChecklist": [
+    "Decode earl.jsonld with an independent JSON-LD consumer using the embedded local context (no remote context fetch).",
+    "Check every earl:Assertion has assertedBy, subject, test, mode and result; check result.outcome is one of the EARL outcome IRIs.",
+    "Match every assertion source ref/key to the stored page record (or synthetic fixture) and reconcile counts/caps in earl-coverage.json.",
+    "Compare reports, API data, IDs and counts with the export off: they must not change.",
+    "Review ACT and WCAG mappings: they are separate, qualified and not equivalence assertions.",
+    "Confirm blocked, skipped, timeout, non-HTML, zero-result, historical and carried-forward cases remain distinct and never become clean passes."
+  ]
+}

@@ -42,6 +42,12 @@ defaults:
   # procurement), wcag-em (W3C WCAG-EM website evaluation report) or both. Unset,
   # a site in a US government domain gets openacr and every other site wcag-em.
   # Set it here or per target to choose.
+  # Optional EARL 1.0 JSON-LD exchange export (issue #401), off by default.
+  # true exports the latest week; or pin one week with
+  #   earl_export: { enabled: true, week: "2026-W23", max_assertions: 10000 }
+  # Files are written beside that week's report artifacts. No scans, history
+  # or existing API/trend outputs are changed. See docs-internal/EARL-EXPORT.md.
+  earl_export: false
   # Query parameters to ignore when identifying a page (default: none). Use
   # only for values that do not change the content, e.g. [page] for a paginated
   # index. Query variants remain distinct pages by default.

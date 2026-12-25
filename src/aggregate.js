@@ -48,6 +48,9 @@ import { isAvailable as ollamaAvailable, chat as ollamaChat, detectModel as olla
 import { createClusterTracker } from './lib/component-clusters.js';
 import { createSharedComponentTracker, actionIdsOutsideComponents } from './lib/shared-components.js';
 import { createPageFamilyTracker } from './lib/page-families.js';
+import { buildEarlExport, writeEarlArtifacts } from './lib/earl-export.js';
+import { currentEarlLink, loadEarlExportInput, removeEarlArtifacts } from './lib/earl-export-source.js';
+import { ratesFor } from './lib/sampling.js';
 
 // Fixed tolerance band (in percentage points) for rate-based diff comparisons.
 // Same value used by deriveTrend() in ai-findings.js so the two views agree.
@@ -108,6 +111,7 @@ for (const target of config.targets) {
     continue;
   }
   const reporting = target.reporting ?? {};
+  const earlConfig = target.earlExport ?? { enabled: false, week: null, maxAssertions: 10000 };
   const keyPages = reporting.include_key_page_issues ? loadPriorityUrls(target) : [];
   const archiveIndex = withArchiveState(readArchiveIndex(domainDir, target.key));
   const archiveByWeek = new Map(archiveIndex.archives.map((entry) => [entry.week, entry]));
@@ -310,6 +314,64 @@ for (const target of config.targets) {
     const repDir = path.join(DIRS.docs, 'reports', target.key, summary.week);
     fs.mkdirSync(repDir, { recursive: true });
 
+    // Opt-in EARL 1.0 JSON-LD export (issue #401). It reads the same pinned
+    // page records as the report, never the summary counters alone, and is
+    // generated for the configured week only (latest week when no week is
+    // pinned). The normal report succeeds or fails independently of it.
+    let earlLink = null;
+    const earlForWeek = earlConfig.enabled &&
+      (earlConfig.week ? earlConfig.week === summary.week : i === series.length - 1);
+    if (earlForWeek) {
+      try {
+        const earlInput = loadEarlExportInput({ target, week: summary.week });
+        const earl = buildEarlExport({
+          target,
+          week: summary.week,
+          requestedWeek: summary.week,
+          summary,
+          records: earlInput.records,
+          runs: earlInput.runs,
+          sampling: ratesFor(config, target),
+          generatedAt: new Date().toISOString(),
+          maxAssertions: earlConfig.maxAssertions,
+          bugs: reportBugs,
+          profile: profile?.name ?? null,
+          redactParams: target.api_redact_params ?? [],
+        });
+        writeEarlArtifacts(repDir, earl);
+        earlLink = {
+          jsonld: 'earl.jsonld',
+          coverage: 'earl-coverage.json',
+          status: earl.coverage.status,
+          statusReasons: earl.coverage.statusReasons,
+          assertionCount: earl.coverage.counts.assertions,
+          synthetic: false,
+        };
+      } catch (error) {
+        console.warn(`[earl-export] ${target.key} ${summary.week}: ${error?.message ?? error}`);
+        removeEarlArtifacts(repDir);
+        earlLink = { failed: true, error: String(error?.message ?? error).slice(0, 200) };
+      }
+    } else {
+      // A standalone export may already sit beside the report. Link it only
+      // when its lineage matches this data snapshot; remove a stale one.
+      if (fs.existsSync(path.join(repDir, 'earl-coverage.json'))) {
+        let existing = null;
+        try {
+          const existingInput = loadEarlExportInput({ target, week: summary.week });
+          existing = currentEarlLink(repDir, {
+            target,
+            week: summary.week,
+            records: existingInput.records ?? [],
+          });
+        } catch {
+          existing = null;
+        }
+        if (existing) earlLink = existing;
+        else removeEarlArtifacts(repDir);
+      }
+    }
+
     // Historical screenshots are captured into data/; copy only the files the
     // week's findings reference into the published report directory.
     const screenshotNames = new Set();
@@ -500,6 +562,7 @@ for (const target of config.targets) {
       fs.writeFileSync(path.join(repDir, `explore${sfx}.html`), renderExplorerPage(target, summary, reportBugs, { bugsJson: bugsJsonName }));
       fs.writeFileSync(path.join(repDir, `accessible${sfx}.html`), renderAccessibilityPage(target, summary, reportBugs, csvLinks, {
         ...reporting, keyPages,
+        earlExport: earlLink,
         priorityPagesCsv: priorityPages.csv,
         priorityPagesJson: priorityPages.json,
         bugsJson: bugsJsonName,
@@ -563,6 +626,10 @@ for (const target of config.targets) {
       const kbSize = Math.round(aiJson.length / 1024);
       if (kbSize > 500) console.warn(`  [ai-findings] ${target.key} ${summary.week}: ${kbSize}KB — may exceed LLM context limits`);
     }
+  }
+
+  if (earlConfig.enabled && earlConfig.week && !series.some((entry) => entry.week === earlConfig.week)) {
+    console.warn(`[earl-export] ${target.key}: configured week ${earlConfig.week} is not retained; no export was written`);
   }
 
   saveFindings(target.key, ledger);

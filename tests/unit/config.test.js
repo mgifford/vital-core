@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveLanguages, loadConfig, ciDataRepo, resolveTargetQuery } from '../../src/lib/config.js';
+import { resolveLanguages, loadConfig, ciDataRepo, resolveTargetQuery, resolveEarlExport } from '../../src/lib/config.js';
 
 test('config: defaults to [en]/en when nothing is set', () => {
   const r = resolveLanguages(undefined, undefined, 'x');
@@ -167,6 +167,41 @@ targets:
 
 test('config: unlisted resolves to a strict boolean for every real target', () => {
   for (const t of loadConfig().targets) assert.equal(typeof t.unlisted, 'boolean');
+});
+
+test('config: earl_export is off by default and accepts a boolean or week pin', () => {
+  const off = resolveEarlExport(undefined);
+  assert.deepEqual(off, { enabled: false, week: null, maxAssertions: 10000 });
+  assert.equal(resolveEarlExport(false).enabled, false);
+  assert.equal(resolveEarlExport(true).enabled, true);
+  assert.deepEqual(resolveEarlExport({ enabled: true, week: '2026-W23', max_assertions: 500 }), {
+    enabled: true,
+    week: '2026-W23',
+    maxAssertions: 500,
+  });
+  const c = loadConfig(`
+defaults:
+  earl_export: false
+targets:
+  - domain: example.gov
+    earl_export: true
+  - domain: other.gov
+    earl_export: { enabled: true, week: 2026-W02, max_assertions: 25 }
+`);
+  assert.equal(c.targets[0].earlExport.enabled, true);
+  assert.equal(c.targets[0].earlExport.week, null);
+  assert.equal(c.targets[1].earlExport.week, '2026-W02');
+  assert.equal(c.targets[1].earlExport.maxAssertions, 25);
+  assert.equal(loadConfig('targets:\n  - domain: example.gov\n').targets[0].earlExport.enabled, false);
+  for (const target of loadConfig().targets) assert.equal(target.earlExport.enabled, false);
+});
+
+test('config: invalid earl_export values fail before a report build', () => {
+  assert.throws(() => resolveEarlExport('yes'), /earl_export in config must be true, false or an object/);
+  assert.throws(() => resolveEarlExport({ enabled: 'yes' }), /earl_export.enabled in config must be true or false/);
+  assert.throws(() => resolveEarlExport({ week: '2026-23' }), /earl_export.week in config must be an ISO week/);
+  assert.throws(() => resolveEarlExport({ max_assertions: 0 }), /earl_export.max_assertions in config must be a positive integer/);
+  assert.throws(() => resolveEarlExport({ quiet: true }), /Unknown earl_export key\(s\) quiet/);
 });
 
 test('config: loadConfig surfaces reportBaseUrl with no trailing slash', () => {

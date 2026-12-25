@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "vital-core-earl-fixture/1",
+  "synthetic": true,
+  "note": "SYNTHETIC offline fixtures for the opt-in EARL 1.0 JSON-LD export (vital-core #401). example.invalid is not a real evaluation and none of these outcomes may be used as accessibility evidence.",
+  "target": {
+    "key": "example.invalid",
+    "domain": "example.invalid"
+  },
+  "week": "2026-W02",
+  "requestedWeek": "2026-W02",
+  "generatedAt": "2026-01-09T12:00:00.000Z",
+  "profile": "synthetic-fixture",
+  "sampling": {
+    "axe": 100,
+    "alfa": 50
+  },
+  "summary": {
+    "domain": "example.invalid",
+    "week": "2026-W02",
+    "generatedAt": "2026-01-09T11:00:00.000Z",
+    "pagesScanned": 6,
+    "pagesAudited": 2,
+    "pagesAttempted": 8,
+    "axe": {
+      "version": "4.14.1",
+      "pagesScanned": 2,
+      "violationTotal": 12
+    },
+    "alfa": {
+      "version": "0.117.0",
+      "pagesScanned": 1,
+      "failedTotal": 6,
+      "skippedPages": 1
+    }
+  },
+  "runs": [
+    {
+      "runId": "synthetic-run-a",
+      "week": "2026-W02",
+      "domain": "example.invalid",
+      "startedAt": "2026-01-02T03:00:00.000Z",
+      "finishedAt": "2026-01-02T03:10:00.000Z",
+      "sampling": { "axe": 100, "alfa": 50 },
+      "tally": { "ok": 1, "timeout": 1, "error": 1 },
+      "enginesRun": { "axe": 1 },
+      "errors": [
+        {
+          "pageId": "fixture-timeout",
+          "url": "https://example.invalid/slow",
+          "error": "TimeoutError: page.goto: Timeout 30000ms exceeded."
+        },
+        {
+          "pageId": "fixture-reset",
+          "url": "https://example.invalid/reset",
+          "error": "net::ERR_CONNECTION_RESET"
+        }
+      ]
+    },
+    {
+      "runId": "synthetic-run-b",
+      "week": "2026-W02",
+      "domain": "example.invalid",
+      "startedAt": "2026-01-03T07:00:00.000Z",
+      "finishedAt": "2026-01-03T07:20:00.000Z",
+      "sampling": { "axe": 100, "alfa": 50 },
+      "tally": { "ok": 3 },
+      "enginesRun": { "axe": 2, "alfa": 1 },
+      "errors": []
+    }
+  ],
+  "records": [
+    {
+      "pageId": "fixture-form",
+      "url": "https://example.invalid/form",
+      "week": "2026-W02",
+      "runId": "synthetic-run-a",
+      "scannedAt": "2026-01-02T03:04:05.000Z",
+      "status": 200,
+      "consent": { "state": "dialog_open_then_clicked", "choice": "reject" },
+      "axe": {
+        "engine": "axe-core",
+        "version": "4.14.1",
+        "context": {
+          "viewport": { "width": 1280, "height": 800 },
+          "device_scale_factor": 1,
+          "color_scheme": "light",
+          "forced_colors": "none",
+          "reduced_motion": "no-preference",
+          "locale": "en",
+          "user_agent": "vital-scans-fixture/1",
+          "final_url": "https://example.invalid/form",
+          "scroll": { "x": 0, "y": 0 },
+          "screenshot_captured": false
+        },
+        "violationCount": 11,
+        "incompleteCount": 1,
+        "violations": {
+          "button-name": {
+            "count": 10,
+            "impact": "critical",
+            "help": "Buttons must have discernible text",
+            "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name",
+            "tags": ["wcag2a", "wcag412"],
+            "examples_truncated": true,
+            "examples": [
+              {
+                "target": "#submit",
+                "html": "<button id=\"submit\"><span aria-hidden=\"true\"></span></button>",
+                "element": {
+                  "available": true,
+                  "selector": "#submit",
+                  "selector_matches": 1,
+                  "tag": "button",
+                  "role": null,
+                  "name": null,
+                  "name_source": "none",
+                  "labelledby_ids": [],
+                  "id": "submit",
+                  "shadow": false,
+                  "iframe": false,
+                  "visible": true,
+                  "rect": { "x": 10, "y": 20, "width": 120, "height": 32 },
+                  "rect_page": { "x": 10, "y": 20, "width": 120, "height": 32 },
+                  "text_anchor": null
+                }
+              },
+              {
+                "target": "#cancel",
+                "html": "<button id=\"cancel\"></button>",
+                "element": {
+                  "available": true,
+                  "selector": "#cancel",
+                  "selector_matches": 2,
+                  "tag": "button",
+                  "role": null,
+                  "name": null,
+                  "name_source": "none",
+                  "labelledby_ids": [],
+                  "id": "cancel",
+                  "shadow": false,
+                  "iframe": false,
+                  "visible": true,
+                  "rect": { "x": 10, "y": 60, "width": 120, "height": 32 },
+                  "rect_page": { "x": 10, "y": 60, "width": 120, "height": 32 },
+                  "text_anchor": null
+                }
+              },
+              {
+                "target": "#third",
+                "html": "<button id=\"third\"></button>"
+              }
+            ]
+          },
+          "image-alt": {
+            "count": 1,
+            "impact": "critical",
+            "help": "Images must have alternative text",
+            "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt",
+            "tags": ["wcag2a", "wcag111"],
+            "examples_truncated": false,
+            "examples": [
+              {
+                "target": "img.hero",
+                "html": "<img class=\"hero\" src=\"https://example.invalid/hero.png\">",
+                "element": {
+                  "available": true,
+                  "selector": "img.hero",
+                  "selector_matches": 1,
+                  "tag": "img",
+                  "role": null,
+                  "name": null,
+                  "name_source": "none",
+                  "labelledby_ids": [],
+                  "id": null,
+                  "shadow": false,
+                  "iframe": false,
+                  "visible": true,
+                  "rect": { "x": 10, "y": 120, "width": 240, "height": 80 },
+                  "rect_page": { "x": 10, "y": 120, "width": 240, "height": 80 },
+                  "text_anchor": null
+                }
+              }
+            ]
+          }
+        },
+        "explicitOutcomes": [
+          {
+            "engine": "axe-core",
+            "ruleId": "label",
+            "outcome": "passed",
+            "message": "Synthetic explicit pass: form element has an accessible label.",
+            "locator": "#email",
+            "locatorType": "css",
+            "locatorField": "selector",
+            "resolution": "resolved",
+            "resolutionMethod": "css",
+            "resolutionConfidence": "high",
+            "resolvedTargetId": "dom:fixture-form:email",
+            "targetCandidates": ["dom:fixture-form:email"],
+            "wcagScs": ["4.1.2"]
+          },
+          {
+            "engine": "axe-core",
+            "ruleId": "color-contrast",
+            "outcome": "cantTell",
+            "message": "Synthetic explicit cantTell: overlapping background could not be determined.",
+            "locator": ".muted",
+            "locatorType": "css",
+            "locatorField": "selector",
+            "resolution": "ambiguous",
+            "resolutionMethod": "css",
+            "resolutionConfidence": "none",
+            "ambiguity": "selector-matched-2-elements",
+            "wcagScs": ["1.4.3"]
+          },
+          {
+            "engine": "axe-core",
+            "ruleId": "video-caption",
+            "outcome": "inapplicable",
+            "message": "Synthetic explicit inapplicable: no video elements on this page.",
+            "locatorType": "none",
+            "resolution": "unresolved"
+          },
+          {
+            "engine": "axe-core",
+            "ruleId": "target-size",
+            "outcome": "untested",
+            "message": "Synthetic explicit untested: rule was intentionally not executed in this fixture.",
+            "locatorType": "none",
+            "resolution": "unresolved"
+          }
+        ]
+      }
+    },
+    {
+      "pageId": "fixture-dialog",
+      "url": "https://example.invalid/dialog",
+      "week": "2026-W02",
+      "runId": "synthetic-run-b",
+      "scannedAt": "2026-01-03T07:04:05.000Z",
+      "status": 200,
+      "axe": {
+        "engine": "axe-core",
+        "version": "4.14.1",
+        "context": {
+          "viewport": { "width": 1280, "height": 800 },
+          "device_scale_factor": 1,
+          "color_scheme": "dark",
+          "forced_colors": "none",
+          "reduced_motion": "no-preference",
+          "locale": "en",
+          "user_agent": "vital-scans-fixture/1",
+          "final_url": "https://example.invalid/dialog",
+          "scroll": { "x": 0, "y": 0 },
+          "screenshot_captured": false
+        },
+        "violationCount": 1,
+        "incompleteCount": 0,
+        "violations": {
+          "button-name": {
+            "count": 1,
+            "impact": "critical",
+            "help": "Buttons must have discernible text",
+            "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name",
+            "tags": ["wcag2a", "wcag412"],
+            "examples_truncated": false,
+            "examples": [
+              {
+                "target": "#close",
+                "html": "<button id=\"close\">Close</button>",
+                "element": {
+                  "available": true,
+                  "selector": "#close",
+                  "selector_matches": 1,
+                  "tag": "button",
+                  "role": null,
+                  "name": null,
+                  "name_source": "none",
+                  "labelledby_ids": [],
+                  "id": "close",
+                  "shadow": false,
+                  "iframe": false,
+                  "visible": true,
+                  "rect": { "x": 700, "y": 120, "width": 80, "height": 32 },
+                  "rect_page": { "x": 700, "y": 120, "width": 80, "height": 32 },
+                  "text_anchor": "Close"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "alfa": {
+        "engine": "alfa",
+        "version": "0.117.0",
+        "failedCount": 6,
+        "cantTellCount": 3,
+        "passedRules": 2,
+        "element_evidence": {
+          "status": "unavailable",
+          "reason": "alfa-target-is-a-serialized-node-description-not-a-selector"
+        },
+        "failed": {
+          "sia-r12": {
+            "count": 1,
+            "ruleUrl": "https://alfa.siteimprove.com/rules/sia-r12",
+            "examples": [
+              {
+                "target": "<button id=\"close\">Close</button>"
+              }
+            ]
+          },
+          "sia-r66": {
+            "count": 5,
+            "ruleUrl": "https://alfa.siteimprove.com/rules/sia-r66",
+            "examples": []
+          }
+        }
+      }
+    },
+    {
+      "pageId": "fixture-large",
+      "url": "https://example.invalid/large",
+      "week": "2026-W02",
+      "runId": "synthetic-run-b",
+      "scannedAt": "2026-01-03T07:05:05.000Z",
+      "status": 200,
+      "axe": {
+        "engine": "axe-core",
+        "version": "4.14.1",
+        "context": {
+          "viewport": { "width": 1280, "height": 800 },
+          "device_scale_factor": 1,
+          "color_scheme": "light",
+          "forced_colors": "none",
+          "reduced_motion": "no-preference",
+          "locale": "en",
+          "user_agent": "vital-scans-fixture/1",
+          "final_url": "https://example.invalid/large",
+          "scroll": { "x": 0, "y": 0 },
+          "screenshot_captured": false
+        },
+        "violationCount": 0,
+        "incompleteCount": 0,
+        "violations": {}
+      },
+      "alfa": {
+        "engine": "alfa",
+        "version": "0.117.0",
+        "skipped": true,
+        "skippedReason": "page-too-large",
+        "pageSize": { "elements": 20001, "textLength": 1000001 },
+        "failedCount": 0,
+        "cantTellCount": 0,
+        "passedRules": 0,
+        "failed": {},
+        "element_evidence": {
+          "status": "unavailable",
+          "reason": "alfa-target-is-a-serialized-node-description-not-a-selector"
+        }
+      }
+    },
+    {
+      "pageId": "fixture-blocked",
+      "url": "https://example.invalid/blocked",
+      "week": "2026-W02",
+      "runId": "synthetic-run-b",
+      "scannedAt": "2026-01-03T07:06:05.000Z",
+      "status": 403,
+      "blocked": { "kind": "refusal", "status": 403, "by": ["fixture-waf"] }
+    },
+    {
+      "pageId": "fixture-nonhtml",
+      "url": "https://example.invalid/file.pdf",
+      "week": "2026-W02",
+      "runId": "synthetic-run-b",
+      "scannedAt": "2026-01-03T07:07:05.000Z",
+      "status": 200,
+      "nonHtml": { "contentType": "application/pdf" }
+    },
+    {
+      "pageId": "fixture-http-error",
+      "url": "https://example.invalid/missing",
+      "week": "2026-W02",
+      "runId": "synthetic-run-b",
+      "scannedAt": "2026-01-03T07:08:05.000Z",
+      "status": 404
+    }
+  ]
+}

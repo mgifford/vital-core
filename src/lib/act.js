@@ -49,3 +49,18 @@ export function canonicalRuleKey(engineKey, ruleId) {
   const act = actRuleIdsFor(engineKey, ruleId);
   return act.length ? `act:${act[0]}` : `${engineKey}:${ruleId}`;
 }
+
+/**
+ * Provenance of the generated ACT mapping table. The table records which
+ * engine rules the upstream implementation reports associate with an ACT
+ * rule; it does not record a per-rule verification date or engine version.
+ * Exports must carry that limitation instead of presenting a registry entry
+ * as a verified equivalence.
+ */
+export function actMappingProvenance() {
+  const m = load();
+  return {
+    generatedAt: m.generatedAt ?? null,
+    sourceUrls: m.sourceUrls ?? null,
+  };
+}
