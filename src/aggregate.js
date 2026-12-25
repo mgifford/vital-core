@@ -328,7 +328,10 @@ for (const target of config.targets) {
           target,
           week: summary.week,
           requestedWeek: summary.week,
-          summary,
+          // Use the stored summary's generatedAt as lineage. This run's
+          // in-memory generatedAt changes even when an unchanged summary.json
+          // was intentionally not rewritten.
+          summary: earlInput.summary ?? summary,
           records: earlInput.records,
           runs: earlInput.runs,
           sampling: ratesFor(config, target),
