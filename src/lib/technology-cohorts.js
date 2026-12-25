@@ -38,6 +38,7 @@ const EXCLUSION_KEYS = Object.freeze([
   'otherContext',
   'otherVersion',
   'technologyUnknown',
+  'technologyOtherVersion',
 ]);
 
 function emptyExclusions() {
@@ -145,12 +146,15 @@ function normalizeTechnologies(record) {
 }
 
 function normalizeEngine(record, engineId, pageState) {
+  // Some legacy records still retain audits after a block was detected.
+  // withoutBlockedAudits() strips them for other consumers; here the whole
+  // page is not-applicable before any retained engine result is trusted.
+  if (pageState !== 'eligible') {
+    return { status: 'not-applicable', version: null, findings: [], cappedFindings: [], reason: pageState };
+  }
   const spec = ENGINES[engineId];
   const result = record?.[spec.resultKey];
   if (!result || typeof result !== 'object') {
-    if (pageState !== 'eligible') {
-      return { status: 'not-applicable', version: null, findings: [], cappedFindings: [], reason: pageState };
-    }
     return { status: 'not-run', version: null, findings: [], cappedFindings: [], reason: 'engine-result-not-recorded' };
   }
   const version = trimString(result.version);
@@ -184,9 +188,13 @@ function normalizeEngine(record, engineId, pageState) {
 
 /** Normalize one stored page record into a compact, evidence-safe observation. */
 export function buildCohortPageObservation(record, { siteKey, siteOrigin = null } = {}) {
+  const normalizedSiteKey = trimString(siteKey);
+  if (!normalizedSiteKey) {
+    throw new TypeError('technology cohort page observation: siteKey is required');
+  }
   const pageState = pageStateFor(record);
   return {
-    siteKey: siteKey ?? null,
+    siteKey: normalizedSiteKey,
     siteOrigin: siteOrigin ?? null,
     pageId: record?.pageId ?? null,
     pageKey: record?.pageId ?? record?.url ?? null,
@@ -246,11 +254,17 @@ export function buildTechnologyCohortDataset({
   generatedAt = null,
 } = {}) {
   if (!Array.isArray(sites)) throw new TypeError('technology cohort dataset: sites must be an array');
-  const pages = [];
-  const excluded = { carriedForward: 0, weekMismatch: 0, missingWeek: 0 };
+  const candidates = [];
+  const excluded = {
+    carriedForward: 0,
+    weekMismatch: 0,
+    missingWeek: 0,
+    unchangedStub: 0,
+    duplicatePage: 0,
+  };
   let pagesInput = 0;
   let sitesInput = 0;
-  const siteKeys = new Set();
+  const inputSiteKeys = new Set();
 
   for (const site of sites) {
     if (!site || typeof site !== 'object' || !Array.isArray(site.records)) continue;
@@ -259,9 +273,16 @@ export function buildTechnologyCohortDataset({
     if (!identity) {
       throw new Error('technology cohort dataset: every site needs a key or at least one record URL');
     }
-    siteKeys.add(identity.key);
+    inputSiteKeys.add(identity.key);
     for (const record of site.records) {
       pagesInput++;
+      // A raw unchanged-page stub carries no tech/engine detail and its
+      // content belongs to an earlier observation. Do not turn it into a
+      // run of unknown/not-run negatives; exclude and disclose it.
+      if (record?.unchanged === true) {
+        excluded.unchangedStub++;
+        continue;
+      }
       const week = trimString(record?.week);
       if (reportingWeek) {
         if (!week) {
@@ -274,12 +295,31 @@ export function buildTechnologyCohortDataset({
           continue;
         }
       }
-      pages.push(buildCohortPageObservation(record, {
-        siteKey: identity.key,
-        siteOrigin: identity.origin,
-      }));
+      candidates.push({ identity, record });
     }
   }
+
+  // One page can appear more than once in an input extract. Keep one
+  // observation per (site, page, week) — the latest scannedAt wins — and
+  // disclose the rest as duplicatePage omissions rather than double-counting
+  // the page-level denominator.
+  const byPage = new Map();
+  for (const candidate of candidates) {
+    const pageKey = `${candidate.identity.key}\u0000${candidate.record.pageId ?? candidate.record.url ?? ''}\u0000${candidate.record.week ?? ''}`;
+    const existing = byPage.get(pageKey);
+    if (!existing) {
+      byPage.set(pageKey, candidate);
+      continue;
+    }
+    excluded.duplicatePage++;
+    if (String(candidate.record.scannedAt ?? '') > String(existing.record.scannedAt ?? '')) {
+      byPage.set(pageKey, candidate);
+    }
+  }
+  const pages = [...byPage.values()].map(({ identity, record }) => buildCohortPageObservation(record, {
+    siteKey: identity.key,
+    siteOrigin: identity.origin,
+  }));
 
   const pageStates = {};
   const technologyStates = { collected: 0, unknown: 0, noDetections: 0 };
@@ -308,7 +348,8 @@ export function buildTechnologyCohortDataset({
     generatedAt,
     reportingWeek,
     scope: {
-      siteKeys: [...siteKeys].sort(),
+      siteKeys: [...new Set(pages.map((page) => page.siteKey))].sort(),
+      inputSiteKeys: [...inputSiteKeys].sort(),
       weeks: [...weeks].sort(),
       pages: pages.length,
       sitesWithPages: new Set(pages.map((page) => page.siteKey)).size,
@@ -336,7 +377,7 @@ export function buildTechnologyCohortDataset({
       'A technology detection is page-level context, not evidence of ownership or a cause.',
       'Per-rule applicability is not established; these are reported findings on comparable scanned pages/sites, not a failure rate among applicable components or a conformance result.',
       'A page whose technology evidence or engine result is missing/unknown is excluded, not counted as a comparison negative.',
-      'Different engine versions, render contexts and weeks are separate strata and are never silently merged.',
+      'Known engine versions, render contexts and weeks are separate strata; missing metadata stays in its own null stratum and is never folded into a known-value stratum.',
       'No confidence interval is computed in this slice; clustered pages and small samples are not modelled.',
     ],
   };
@@ -352,7 +393,11 @@ function parseTechnologySpec(technology) {
   const name = trimString(technology.name);
   if (!name) throw new TypeError('technology cohort: technology.name is required');
   if (Object.prototype.hasOwnProperty.call(technology, 'version')) {
-    const version = technology.version == null ? null : trimString(technology.version);
+    const rawVersion = technology.version;
+    if (rawVersion != null && typeof rawVersion !== 'string' && typeof rawVersion !== 'number') {
+      throw new TypeError('technology cohort: technology.version must be a string, number or null');
+    }
+    const version = rawVersion == null ? null : trimString(String(rawVersion));
     return {
       name,
       version,
@@ -382,6 +427,12 @@ function parseFindingSpec(finding) {
   return { engine, rule, key: `${engine}:${rule}` };
 }
 
+function validateThreshold(name, value) {
+  if (!Number.isInteger(value) || value < 0) {
+    throw new TypeError(`technology cohort: ${name} must be a non-negative integer`);
+  }
+}
+
 function pageHasTechnology(page, spec) {
   if (page.technologies.state !== 'collected') return false;
   const wanted = spec.name.toLowerCase();
@@ -390,6 +441,14 @@ function pageHasTechnology(page, spec) {
     if (spec.versionMatch === 'any') return true;
     return (item.version ?? null) === spec.version;
   });
+}
+
+function pageHasSameTechnologyOtherVersion(page, spec) {
+  if (spec.versionMatch === 'any' || page.technologies.state !== 'collected') return false;
+  const wanted = spec.name.toLowerCase();
+  return page.technologies.items.some((item) =>
+    item.name.toLowerCase() === wanted && (item.version ?? null) !== spec.version
+  );
 }
 
 function pageHasFinding(page, finding) {
@@ -422,6 +481,10 @@ function buildStratum({ allPages, pages, technology, finding, minSites, minPages
     if ((page.contextKey ?? null) !== (contextKey ?? null)) { exclusions.otherContext++; continue; }
     if ((result.version ?? null) !== (engineVersion ?? null)) { exclusions.otherVersion++; continue; }
     if (page.technologies.state !== 'collected') { exclusions.technologyUnknown++; continue; }
+    if (!pageHasTechnology(page, technology) && pageHasSameTechnologyOtherVersion(page, technology)) {
+      exclusions.technologyOtherVersion++;
+      continue;
+    }
     eligiblePages++;
     included.push(page);
   }
@@ -521,6 +584,8 @@ export function compareTechnologyCohort(dataset, {
   if (!dataset || dataset.schemaVersion !== TECHNOLOGY_COHORT_DATASET_SCHEMA || !Array.isArray(dataset.pages)) {
     throw new TypeError(`technology cohort: dataset must be a ${TECHNOLOGY_COHORT_DATASET_SCHEMA} object`);
   }
+  validateThreshold('minSites', minSites);
+  validateThreshold('minPages', minPages);
   const technologySpec = parseTechnologySpec(technology);
   const findingSpec = parseFindingSpec(finding);
 

@@ -89,9 +89,16 @@ test('technology cohorts: excluded skipped, unknown, counts-only, untested and c
 
   assert.equal(dataset.coverage.pagesInput, 38);
   assert.equal(dataset.coverage.pagesIncluded, 37);
-  assert.deepEqual(dataset.coverage.excludedPages, { carriedForward: 1, weekMismatch: 0, missingWeek: 0 });
+  assert.deepEqual(dataset.coverage.excludedPages, {
+    carriedForward: 1,
+    weekMismatch: 0,
+    missingWeek: 0,
+    unchangedStub: 0,
+    duplicatePage: 0,
+  });
   assert.equal(dataset.scope.pages, 37);
-  assert.equal(dataset.scope.siteKeys.includes('drupal-old-week-1.test'), true, 'site metadata is retained');
+  assert.equal(dataset.scope.siteKeys.includes('drupal-old-week-1.test'), false, 'scope site keys describe included pages');
+  assert.equal(dataset.scope.inputSiteKeys.includes('drupal-old-week-1.test'), true, 'input site metadata is retained');
   assert.equal(dataset.pages.some((page) => page.siteKey === 'drupal-old-week-1.test'), false);
 
   assert.deepEqual(dataset.coverage.engineStates.alfa, {
@@ -111,6 +118,7 @@ test('technology cohorts: excluded skipped, unknown, counts-only, untested and c
     otherContext: 0,
     otherVersion: 0,
     technologyUnknown: 2,
+    technologyOtherVersion: 0,
   });
   assert.equal(
     stratum.eligiblePages +
@@ -166,8 +174,29 @@ test('technology cohorts: full/zero comparators are labelled rather than ranked 
   assert.equal(rare.strata[0].siteLevel.withTech.denominator, 1);
   assert.equal(rare.strata[0].siteLevel.withoutTech.denominator, 20);
 
-  const zeroFinding = compareTechnologyCohort(dataset, { technology: 'Drupal', finding: 'alfa:sia-r73' });
-  assert.equal(zeroFinding.strata[0].siteLevel.ratio, null);
+  // A real zero comparator prevalence has a denominator and must not become
+  // an infinite/undefined ratio; the difference is still reported.
+  const zeroComparatorSites = fleet.sites.filter((entry) =>
+    entry.key.startsWith('drupal-finding-') ||
+    entry.key === 'drupal-no-finding-1.test' ||
+    entry.key.startsWith('non-drupal-no-finding-')
+  );
+  const zeroDataset = buildTechnologyCohortDataset({
+    sites: zeroComparatorSites,
+    reportingWeek: fleet.reportingWeek,
+  });
+  const zeroComparator = compareTechnologyCohort(zeroDataset, {
+    technology: 'Drupal',
+    finding: 'alfa:sia-r73',
+  });
+  const [zeroStratum] = zeroComparator.strata;
+  assert.equal(zeroStratum.status, 'comparable');
+  assert.deepEqual(zeroStratum.siteLevel.withTech, { numerator: 9, denominator: 10, prevalence: 0.9 });
+  assert.deepEqual(zeroStratum.siteLevel.withoutTech, { numerator: 0, denominator: 18, prevalence: 0 });
+  assert.equal(zeroStratum.siteLevel.ratio, null);
+  assert.equal(zeroStratum.pageLevel.ratio, null);
+  assert.match(zeroStratum.siteLevel.ratioNote, /comparator prevalence is zero/);
+  assert.equal(zeroStratum.siteLevel.difference, 0.9);
 });
 
 test('technology cohorts: site weighting and page weighting are separate, so one large site cannot dominate the site measure', () => {
@@ -286,7 +315,17 @@ test('technology cohorts: version selection keeps unknown-version distinct, and 
   });
   assert.equal(v11.strata[0].siteLevel.withTech.numerator, 1);
   assert.equal(v11.strata[0].siteLevel.withTech.denominator, 1);
-  assert.equal(v11.strata[0].siteLevel.withoutTech.denominator, 7);
+  assert.equal(v11.strata[0].siteLevel.withoutTech.denominator, 5, 'other Drupal versions are not a without-Drupal comparator');
+  assert.equal(v11.strata[0].exclusions.technologyOtherVersion, 2);
+
+  const numericVersion = compareTechnologyCohort(dataset, {
+    technology: { name: 'Drupal', version: 11 },
+    finding: 'alfa:sia-r73',
+    minSites: 1,
+    minPages: 1,
+  });
+  assert.equal(numericVersion.technology.versionMatch, 'exact-version');
+  assert.equal(numericVersion.strata[0].siteLevel.withTech.denominator, 1);
 
   const unknown = compareTechnologyCohort(dataset, {
     technology: { name: 'Drupal', version: null },
@@ -297,6 +336,8 @@ test('technology cohorts: version selection keeps unknown-version distinct, and 
   assert.equal(unknown.technology.versionMatch, 'unknown-version');
   assert.equal(unknown.strata[0].siteLevel.withTech.numerator, 1);
   assert.equal(unknown.strata[0].siteLevel.withTech.denominator, 1);
+  assert.equal(unknown.strata[0].siteLevel.withoutTech.denominator, 5);
+  assert.equal(unknown.strata[0].exclusions.technologyOtherVersion, 2);
 
   const record = syntheticPageRecord('context.test');
   assert.equal(cohortContextKey(record), cohortContextKey(JSON.parse(JSON.stringify(record))));
@@ -310,6 +351,9 @@ test('technology cohorts: the API rejects malformed selectors instead of silentl
   assert.throws(() => compareTechnologyCohort(dataset, { technology: 'Drupal', finding: 'noengine:x' }), /finding needs engine/);
   assert.throws(() => compareTechnologyCohort(dataset, { technology: '', finding: 'alfa:sia-r73' }), /technology name is required/);
   assert.throws(() => compareTechnologyCohort({}, { technology: 'Drupal', finding: 'alfa:sia-r73' }), /dataset must be/);
+  assert.throws(() => compareTechnologyCohort(dataset, { technology: 'Drupal', finding: 'alfa:sia-r73', minSites: NaN }), /minSites/);
+  assert.throws(() => compareTechnologyCohort(dataset, { technology: 'Drupal', finding: 'alfa:sia-r73', minPages: -1 }), /minPages/);
+  assert.throws(() => buildCohortPageObservation({}), /siteKey is required/);
   assert.equal(DEFAULT_COHORT_MIN_SITES, 5);
   assert.equal(DEFAULT_COHORT_MIN_PAGES, 5);
   assert.equal(dataset.scope.weeks.length, 1);
@@ -318,10 +362,9 @@ test('technology cohorts: the API rejects malformed selectors instead of silentl
 
 test('technology cohorts: blocked/non-HTML pages are not-applicable, not engine negatives, and an empty scope is explicit', () => {
   const blocked = syntheticPageRecord('blocked.test', { finding: true });
-  delete blocked.axe;
-  delete blocked.alfa;
   blocked.status = 403;
   blocked.blocked = { kind: 'refusal', status: 403, by: ['synthetic-waf'] };
+  assert.equal(blocked.axe.version, '4.14.0', 'legacy record retains audit results after a block');
   const dataset = buildTechnologyCohortDataset({
     sites: [{ key: 'blocked.test', records: [blocked] }],
     reportingWeek: SYNTHETIC_FLEET_WEEK,
@@ -329,6 +372,7 @@ test('technology cohorts: blocked/non-HTML pages are not-applicable, not engine 
   assert.equal(dataset.coverage.pageStates.blocked, 1);
   assert.equal(dataset.pages[0].engines.axe.status, 'not-applicable');
   assert.equal(dataset.pages[0].engines.alfa.status, 'not-applicable');
+  assert.equal(dataset.coverage.engineStates.axe['not-applicable'], 1);
   const blockedComparison = compareTechnologyCohort(dataset, { technology: 'Drupal', finding: 'alfa:sia-r73' });
   assert.equal(blockedComparison.status, 'no-comparable-pages');
   assert.equal(blockedComparison.strata.length, 0);
@@ -337,4 +381,58 @@ test('technology cohorts: blocked/non-HTML pages are not-applicable, not engine 
   assert.equal(empty.coverage.pagesIncluded, 0);
   assert.equal(empty.scope.sitesWithPages, 0);
   assert.equal(compareTechnologyCohort(empty, { technology: 'Drupal', finding: 'alfa:sia-r73' }).status, 'no-comparable-pages');
+});
+
+test('technology cohorts: raw unchanged stubs are disclosed exclusions, not current engine negatives', () => {
+  const stub = {
+    pageId: 'stub-page',
+    url: 'https://stub.test/',
+    week: SYNTHETIC_FLEET_WEEK,
+    runId: 'stub-run-1',
+    scannedAt: '2026-01-08T12:00:00.000Z',
+    status: 200,
+    unchanged: true,
+    since: '2026-W01',
+  };
+  const normal = syntheticPageRecord('normal.test', { finding: true });
+  const dataset = buildTechnologyCohortDataset({
+    sites: [
+      { key: 'stub.test', records: [stub] },
+      { key: 'normal.test', records: [normal] },
+    ],
+    reportingWeek: SYNTHETIC_FLEET_WEEK,
+  });
+  assert.equal(dataset.coverage.pagesInput, 2);
+  assert.equal(dataset.coverage.pagesIncluded, 1);
+  assert.equal(dataset.coverage.excludedPages.unchangedStub, 1);
+  assert.equal(dataset.pages.some((page) => page.siteKey === 'stub.test'), false);
+  assert.equal(dataset.coverage.engineStates.alfa.executed, 1);
+  assert.equal(dataset.scope.siteKeys.includes('stub.test'), false);
+  assert.equal(dataset.scope.inputSiteKeys.includes('stub.test'), true);
+});
+
+test('technology cohorts: duplicate page records collapse to the latest scan and do not double the page denominator', () => {
+  const earlier = syntheticPageRecord('dup.test', { finding: false, scannedAt: '2026-01-08T12:00:00.000Z' });
+  const later = syntheticPageRecord('dup.test', { finding: true, scannedAt: '2026-01-09T12:00:00.000Z' });
+  const comparator = syntheticPageRecord('dup-comparator.test', { tech: null });
+  const dataset = buildTechnologyCohortDataset({
+    sites: [
+      { key: 'dup.test', records: [earlier, later] },
+      { key: 'dup-comparator.test', records: [comparator] },
+    ],
+    reportingWeek: SYNTHETIC_FLEET_WEEK,
+  });
+  assert.equal(dataset.coverage.pagesInput, 3);
+  assert.equal(dataset.coverage.pagesIncluded, 2);
+  assert.equal(dataset.coverage.excludedPages.duplicatePage, 1);
+  assert.equal(dataset.pages.find((page) => page.siteKey === 'dup.test').scannedAt, '2026-01-09T12:00:00.000Z');
+  const [stratum] = compareTechnologyCohort(dataset, {
+    technology: 'Drupal',
+    finding: 'alfa:sia-r73',
+    minSites: 1,
+    minPages: 1,
+  }).strata;
+  assert.deepEqual(stratum.pageLevel.withTech, { numerator: 1, denominator: 1, prevalence: 1 });
+  assert.deepEqual(stratum.pageLevel.withoutTech, { numerator: 0, denominator: 1, prevalence: 0 });
+  assert.deepEqual(stratum.siteLevel.withTech, { numerator: 1, denominator: 1, prevalence: 1 });
 });

@@ -47,16 +47,17 @@ const result = compareTechnologyCohort(dataset, {
 ```
 
 `result.strata` is an array. Each stratum is one `(week, engine version,
-render context)` group; values from different strata are never silently
-combined. Each stratum has separate `siteLevel` and `pageLevel` measures, the
-exclusion ledger and its `status`. Its `timeframe` records the week and the
-minimum/maximum `scannedAt` dates actually included in that stratum. The
-dataset's `scope.scannedAt` records the same bounds for all included pages.
+render context)` group; known values from different strata are never silently
+combined, and missing metadata remains its own `null` stratum. Each stratum
+has separate `siteLevel` and `pageLevel` measures, the exclusion ledger and
+its `status`. Its `timeframe` records the week and the minimum/maximum
+`scannedAt` dates actually included in that stratum. The dataset's
+`scope.scannedAt` records the same bounds for all included pages.
 
 No clock is read: `generatedAt` is whatever the caller supplies (or null).
 `buildCohortPageObservation(record, { siteKey, siteOrigin })` is exported for
-callers that already have a per-page record; `cohortContextKey(record)` is the
-stable render-context key.
+callers that already have a per-page record; `siteKey` is required.
+`cohortContextKey(record)` is the stable render-context key.
 
 ### Dataset shape (`vital-core-technology-cohort-dataset/1`)
 
@@ -75,16 +76,31 @@ URL is only a fallback if no key/domain is supplied. The dataset contains:
     engine `version`, `findings` (native rule ids), `cappedFindings` and where
     relevant a skip reason.
 - `coverage` — input and included page counts, `excludedPages`
-  (`carriedForward`, `weekMismatch`, `missingWeek`), page states, technology
-  states (`collected`, `unknown`, `noDetections`), engine states and
-  `pagesWithCappedRuleEvidence`.
-- `scope` — distinct site keys, weeks, page count and sites with pages.
+  (`carriedForward`, `weekMismatch`, `missingWeek`, `unchangedStub`,
+  `duplicatePage`), page states, technology states (`collected`, `unknown`,
+  `noDetections`), engine states and `pagesWithCappedRuleEvidence`.
+- `scope` — `siteKeys` (sites with at least one included page),
+  `inputSiteKeys` (all supplied sites, even if their records were excluded),
+  weeks, page count and sites with pages.
 - `limitations[]` — the language the views must carry.
 
 `reportingWeek`, when supplied, keeps only records from that week. A record
 from an earlier week is counted as `carriedForward`; a later or otherwise
 mismatched week is `weekMismatch`; a record without a week is `missingWeek`.
 These are excluded, never counted as a comparison negative.
+
+Two raw input shapes are also excluded and disclosed: a raw unchanged-page
+stub (`unchanged: true`) has no own technology/engine detail and is counted
+as `unchangedStub`; a repeated record for the same `(siteKey, pageId, week)`
+is collapsed to the latest `scannedAt` and the other is counted as
+`duplicatePage`, so it cannot double the page denominator. A page has one
+vote at page level and its site has one vote at site level.
+
+Pass raw page files to this slice. `resolvePageRecord()` intentionally
+replaces an unchanged stub's `week`/`scannedAt` with the current run's
+metadata; its output no longer carries the original observation week. Do not
+pre-resolve stubs into a current-week cohort without carrying that provenance
+yourself (or excluding them first).
 
 ### Engine statuses and exclusions
 
@@ -96,14 +112,20 @@ finding but an untested/missing rule is therefore not a negative; it is
 excluded. Capped examples do not erase a rule that was explicitly reported —
 the page remains eligible and the capped-evidence count is disclosed.
 
-Each stratum's `exclusions` has these independent counts:
+Each stratum's `exclusions` has mutually exclusive counts: an excluded page is
+assigned to the first matching reason. These are a partition of omissions,
+not independent flags:
 
 `engineSkipped`, `engineNotRun`, `engineNotApplicable`, `engineCountsOnly`,
-`otherWeek`, `otherContext`, `otherVersion`, `technologyUnknown`.
+`otherWeek`, `otherContext`, `otherVersion`, `technologyUnknown`,
+`technologyOtherVersion`.
 
 `eligiblePages` plus the sum of those exclusions equals the dataset's page
 count for the stratum. Unknown technology is excluded from *both* the with-tech
-and without-tech denominators.
+and without-tech denominators. When an exact-version or unknown-version
+technology is requested, a page with the same technology name at a different
+version is excluded as `technologyOtherVersion`; it is not a without-tech
+comparator.
 
 ### Denominators and metrics
 
@@ -168,9 +190,11 @@ With `reportingWeek = 2026-W02`, the fixture has **38 input records**, of which
 
 Tests cover that exact case, all-unknown evidence, no comparator and sparse
 cohorts, separate site/page weighting, context and engine-version strata,
-multiple engine observations, version-unknown cohorts, strict status handling,
-and malformed selectors. The fixture is intentionally small; it is an
-acceptance case, not a benchmark or a claim that Drupal causes `sia-r73`.
+multiple engine observations, exact/unknown/any technology versions, zero
+prevalence comparators, legacy blocked records that still retain audits, raw
+unchanged stubs, duplicate page records, strict status handling and malformed
+selectors. The fixture is intentionally small; it is an acceptance case, not
+a benchmark or a claim that Drupal causes `sia-r73`.
 
 Run:
 
