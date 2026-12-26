@@ -1,11 +1,11 @@
 # Technology-cohort analysis: offline denominator core
 
 Status: first implementation slice for [issue
-#402](https://github.com/mgifford/vital-core/issues/402). This is a pure,
-offline module that reads already-stored page records. It does not scan, fetch
-a URL, change the report/API, add a work queue or claim that a technology
-causes an accessibility finding. The capture/schema and report slices are
-still outstanding.
+#402](https://github.com/mgifford/vital-core/issues/402), merged in #409. This
+is a pure, offline module that reads already-stored page records. It does not
+scan, fetch a URL, change the report/API, add a work queue or claim that a
+technology causes an accessibility finding. The capture/schema and report
+slices are still outstanding.
 
 ## What it answers
 

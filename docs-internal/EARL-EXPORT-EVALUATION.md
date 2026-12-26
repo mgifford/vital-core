@@ -3,12 +3,17 @@
 Date: 2026-12-25. Evaluated against the merged PR #403/#405 code (main
 `cbb282d`) plus the follow-up fixes for the review findings below.
 
+Issue #401 was closed as completed by the maintainer on 2026-12-25 after the
+review fixes in #407. This record is retained as reproducible evidence and a
+statement of limitations; closure does not turn the agent review below into an
+external human sign-off or establish WCAG conformance.
+
 **This is a mechanical re-check by the implementation agent plus a
-fresh-context second-agent review, not an external human sign-off.** Issue
-#401 asks for independent evaluation before relying on the artifacts or
-enabling the export on weekly reports. This record is evidence a reviewer can
-reproduce and extend; it does not replace that review. It also does not
-establish WCAG conformance.
+fresh-context second-agent review, not an external human sign-off.** The issue
+called for independent evaluation before relying on the artifacts or enabling
+the export on weekly reports. This record is evidence a reviewer can reproduce
+and extend; it does not replace that review. It also does not establish WCAG
+conformance.
 
 ## Scope
 
@@ -149,7 +154,7 @@ localhost 2026-W23 evaluator passed **18,171 checks** (353 assertions), the
 aggregate-generated localhost 2026-W24 export passed **12,771 checks** (249
 assertions), and the four targeted unit suites passed **125 tests**.
 
-## Remaining independent-review questions
+## Remaining review questions after closure
 
 - Re-run the same checks from a separate operator/machine and decide whether
   the mechanical result is sufficient for the Phase 1 acceptance criteria.
@@ -159,8 +164,9 @@ assertions), and the four targeted unit suites passed **125 tests**.
   through the `record.explicitOutcomes` hook and synthetic fixture.
 - Confirm the v1/report parity claim on the next normal weekly run
   (no export is enabled by default in `config/targets.yml`).
-- Do not treat this record as a WCAG conformance report or an independent
-  sign-off. The issue's requested independent evaluation is still open.
+- Do not treat this record as a WCAG conformance report or an external human
+  sign-off. The issue is closed, but these limits remain relevant to any
+  future activation of the export.
 
 No production scan was started by this evaluation. Source data came from the
 already-published data repository; local evaluation artifacts and the
