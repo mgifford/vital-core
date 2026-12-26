@@ -1,9 +1,10 @@
 # Optional EARL 1.0 JSON-LD export
 
 Status: Phase 1 implementation for [issue
-#401](https://github.com/mgifford/vital-core/issues/401). This export is
-opt-in, additive and does not change scans, reports, the v1 API, trends,
-history, retention or finding IDs. It was written to coordinate with
+#401](https://github.com/mgifford/vital-core/issues/401), merged in
+#403/#405/#407 and closed as completed on 2026-12-25. This export is opt-in,
+additive and does not change scans, reports, the v1 API, trends, history,
+retention or finding IDs. It was written to coordinate with
 [Open Scans #526](https://github.com/mgifford/open-scans/issues/526) and the
 [open-scans EARL implementation PR](https://github.com/mgifford/open-scans/pull/529);
 the shared vocabulary and fixture correspondence are documented below.
