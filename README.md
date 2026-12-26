@@ -383,6 +383,9 @@ See [AGENTS.md](AGENTS.md) for development and evidence requirements.
 - [EARL 1.0 JSON-LD export](docs-internal/EARL-EXPORT.md): Opt-in, bounded exchange of explicit accessibility observations and coverage limits.
 - [Technology-cohort analysis](docs-internal/TECHNOLOGY-COHORTS.md): Offline denominator core for the #402 fleet research view.
 - [Retention Runbook](docs-internal/RETENTION-RUNBOOK.md): Data preservation, verified archives, and authorized pruning.
+- [Weekly report comments](docs-internal/WEEKLY-REPORT-COMMENTS.md): Week-keyed, idempotent issue comments and the significant-change report format.
+- [Releasing guide](RELEASING.md) and [Changelog](CHANGELOG.md): Quiet-period release gate, semantic versions and interrupted-release recovery.
+- [Session reflections (2026-12-26)](docs-internal/SESSION-LEARNINGS-2026-12-26.md): Phase 0 evidence/release lessons and follow-ups.
 - [Accessibility Statement](ACCESSIBILITY.md).
 - [Sustainability Statement](SUSTAINABILITY.md).
 - [AI Agent Instructions](AGENTS.md).

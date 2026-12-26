@@ -449,7 +449,7 @@ Every WCAG success criterion in `src/lib/wcag.js` now carries a `wcag_version` f
 - Per-domain Archive page listing every retained ISO week with score and week-over-week deltas; linked from the sub-page nav.
 - `docs/data/<domain>/weekly.json` — reusable trend series (summaries + week-over-week diffs) per domain.
 - `data/<domain>/<week>/summary.json` — the weekly rollup, committed so trend history survives page-level pruning.
-- Weekly Markdown summary posted to the "Weekly scan reports" tracking issue (`src/issue-comment.js`).
+- Weekly report comment posted to the "Weekly scan reports" tracking issue: one bot-owned, week-keyed comment with significant changes, coverage, engine versions, verification candidates and evidence links (`src/issue-comment.js`, `scripts/post-weekly-comment.js`). Fleet config `weekly_report_comment` selects `update`, legacy `append` or `off`; see `docs-internal/WEEKLY-REPORT-COMMENTS.md`.
 
 ### Data Retention
 
