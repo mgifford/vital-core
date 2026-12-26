@@ -64,5 +64,11 @@ when nobody has applied a label. `feat/…` feature branches are therefore the
 simplest way to make sure the next release is a minor release.
 
 The first tagged release, `v0.1.0`, was seeded on 2026-12-20. The release
-script refuses to run if `package.json` does not match the latest stable
-release, so a half-applied release needs investigation before retrying.
+script normally refuses to run if `package.json` does not match the latest
+stable release. One interrupted state is recoverable automatically: when
+`package.json` is exactly the next patch/minor/major version, the matching
+`chore(release): vX.Y.Z` commit is on `main`, no GitHub Release exists for that
+tag, and the committed `CHANGELOG.md` has that version's entry. Retrying the
+same release workflow creates the missing Release from that commit using the
+CHANGELOG text; it does not bump or commit again. Any other mismatch still
+stops for investigation, and a draft or existing Release is not overwritten.

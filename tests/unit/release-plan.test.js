@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {
   buildReleaseNotes,
   categorizePullRequest,
+  changelogEntry,
   coerceVersion,
   evaluateReleaseGate,
   isBreakingPullRequest,
   nextVersion,
+  planInterruptedRelease,
   resolveBump,
   updateChangelog,
 } from '../../src/lib/release-plan.js';
@@ -140,4 +142,41 @@ test('force skips only the quiet wait, never a failed test run', () => {
     testRun: { ...passing, conclusion: 'failure' },
     force: true,
   }).reason, 'tests_failed');
+});
+
+test('a changelog entry provides the notes for a release that was interrupted after its version commit', () => {
+  const changelog = '# Changelog\n\n## [0.1.1] - 2026-12-27\n\n## What\'s Changed\n\n### Bug fixes\n\n- Fix the timeout ([#12](https://example.test/12)).\n\n## [0.1.0] - 2026-12-20\n\nFirst release.\n';
+  assert.equal(changelogEntry(changelog, '0.1.1'), '## What\'s Changed\n\n### Bug fixes\n\n- Fix the timeout ([#12](https://example.test/12)).');
+  assert.equal(changelogEntry(changelog, '9.9.9'), null);
+});
+
+test('an interrupted release is recoverable only from the matching next version, commit and changelog entry', () => {
+  const commits = [
+    { sha: 'release-sha', subject: 'chore(release): v0.1.1' },
+    { sha: 'other', subject: 'Add a feature' },
+  ];
+  const changelog = '# Changelog\n\n## [0.1.1] - 2026-12-27\n\n## What\'s Changed\n\n- A fix.\n\n## [0.1.0] - 2026-12-20\n\nFirst release.\n';
+  const base = {
+    latestTag: 'v0.1.0',
+    packageVersion: '0.1.1',
+    releaseTags: ['v0.1.0'],
+    commits,
+    changelog,
+  };
+  const recovered = planInterruptedRelease(base);
+  assert.deepEqual(recovered, {
+    recoverable: true,
+    tag: 'v0.1.1',
+    commitSha: 'release-sha',
+    notes: '## What\'s Changed\n\n- A fix.',
+  });
+
+  // First run: the version commit exists but gh release create failed.
+  // Second run sees exactly the same missing release and can retry it.
+  assert.equal(planInterruptedRelease({ ...base, releaseTags: [] }).tag, 'v0.1.1');
+  assert.equal(planInterruptedRelease({ ...base, releaseTags: ['v0.1.0', 'v0.1.1'] }).reason, 'release_exists');
+  assert.equal(planInterruptedRelease({ ...base, packageVersion: '0.3.0' }).reason, 'not_next_version');
+  assert.equal(planInterruptedRelease({ ...base, commits: [{ sha: 'x', subject: 'Add a feature' }] }).reason, 'release_commit_missing');
+  assert.equal(planInterruptedRelease({ ...base, changelog: '# Changelog\n' }).reason, 'changelog_entry_missing');
+  assert.equal(planInterruptedRelease({ ...base, latestTag: 'v0.1.1' }).reason, 'version_matches');
 });

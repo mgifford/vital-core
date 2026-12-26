@@ -144,3 +144,43 @@ export function updateChangelog(existing, { version, date, notes }) {
   if (firstEntry === -1) return `${current.trimEnd()}\n\n${section}`;
   return `${current.slice(0, firstEntry + 1)}${section}${current.slice(firstEntry + 1)}`;
 }
+
+export function changelogEntry(changelog, version) {
+  const lines = String(changelog ?? '').replace(/\r\n/g, '\n').split('\n');
+  const heading = `## [${version}] - `;
+  const start = lines.findIndex((line) => line.startsWith(heading));
+  if (start === -1) return null;
+  const next = lines.findIndex((line, index) => index > start && /^## \[[^\]]+\] - /.test(line));
+  const end = next === -1 ? lines.length : next;
+  const entry = lines.slice(start + 1, end).join('\n').trim();
+  return entry || null;
+}
+
+/**
+ * Recognise the one interrupted state that can be resumed safely: package.json
+ * was bumped to the next release version, the matching release commit exists
+ * but its GitHub Release was never created. Anything else stays a hard error.
+ */
+export function planInterruptedRelease({
+  latestTag,
+  packageVersion,
+  releaseTags = [],
+  commits = [],
+  changelog = '',
+}) {
+  const latest = String(latestTag ?? '').replace(/^v/, '');
+  if (!latest || !packageVersion) return { recoverable: false, reason: 'missing_version' };
+  if (packageVersion === latest) return { recoverable: false, reason: 'version_matches' };
+  if (!['patch', 'minor', 'major'].some((bump) => nextVersion(latest, bump) === packageVersion)) {
+    return { recoverable: false, reason: 'not_next_version' };
+  }
+
+  const tag = `v${packageVersion}`;
+  if (releaseTags.includes(tag)) return { recoverable: false, reason: 'release_exists' };
+  const subject = `chore(release): ${tag}`;
+  const commit = commits.find((entry) => entry.subject === subject);
+  if (!commit) return { recoverable: false, reason: 'release_commit_missing' };
+  const notes = changelogEntry(changelog, packageVersion);
+  if (!notes) return { recoverable: false, reason: 'changelog_entry_missing' };
+  return { recoverable: true, tag, commitSha: commit.sha, notes };
+}
