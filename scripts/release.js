@@ -13,7 +13,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { buildReleaseNotes, evaluateReleaseGate, nextVersion, resolveBump, updateChangelog } from '../src/lib/release-plan.js';
+import {
+  buildReleaseNotes,
+  evaluateReleaseGate,
+  nextVersion,
+  planInterruptedRelease,
+  resolveBump,
+  updateChangelog,
+} from '../src/lib/release-plan.js';
 
 const args = process.argv.slice(2);
 
@@ -48,11 +55,42 @@ function git(argsList) {
   return run('git', argsList);
 }
 
-function latestStableRelease(repo) {
-  const releases = JSON.parse(run('gh', ['api', `repos/${repo}/releases?per_page=100`]));
+function listReleases(repo) {
+  return JSON.parse(run('gh', ['api', `repos/${repo}/releases?per_page=100`]));
+}
+
+function latestStableRelease(releases) {
   return releases
     .filter((release) => !release.draft && !release.prerelease && /^v\d+\.\d+\.\d+$/.test(release.tag_name))
     .sort((a, b) => Date.parse(b.published_at ?? b.created_at) - Date.parse(a.published_at ?? a.created_at))[0] ?? null;
+}
+
+function commitSubjects() {
+  return git(['log', '--format=%H%x09%s'])
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      const tab = line.indexOf('\t');
+      return { sha: line.slice(0, tab), subject: line.slice(tab + 1) };
+    });
+}
+
+function createRelease(repo, tag, commit, notes) {
+  const notesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vital-release-'));
+  const notesFile = path.join(notesDir, `${tag}.md`);
+  fs.writeFileSync(notesFile, `${notes}\n`);
+  try {
+    return run('gh', [
+      'release', 'create', tag,
+      '--repo', repo,
+      '--target', commit,
+      '--title', tag,
+      '--notes-file', notesFile,
+      '--latest',
+    ]);
+  } finally {
+    fs.rmSync(notesDir, { recursive: true, force: true });
+  }
 }
 
 function mergedPullRequests(repo, sinceIso) {
@@ -117,14 +155,34 @@ function main() {
     ?? run('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']);
   const branch = process.env.RELEASE_BRANCH ?? 'main';
 
-  const latest = latestStableRelease(repo);
+  const releases = listReleases(repo);
+  const latest = latestStableRelease(releases);
   if (!latest) {
     throw new Error('No stable vX.Y.Z GitHub Release exists yet; publish the initial release before using this workflow.');
   }
   const currentVersion = latest.tag_name.replace(/^v/, '');
   const packageJson = readJson('package.json');
   if (packageJson.version !== currentVersion) {
-    throw new Error(`package.json (${packageJson.version}) does not match the latest stable release (${latest.tag_name}). Resolve that before releasing.`);
+    const changelog = fs.existsSync('CHANGELOG.md') ? fs.readFileSync('CHANGELOG.md', 'utf8') : '';
+    const recovery = planInterruptedRelease({
+      latestTag: latest.tag_name,
+      packageVersion: packageJson.version,
+      releaseTags: releases.map((release) => release.tag_name),
+      commits: commitSubjects(),
+      changelog,
+    });
+    if (!recovery.recoverable) {
+      throw new Error(`package.json (${packageJson.version}) does not match the latest stable release (${latest.tag_name}); no safe recovery (${recovery.reason}). Resolve that before releasing.`);
+    }
+    console.log(`Recovering interrupted ${recovery.tag} from ${recovery.commitSha}: package.json is one next version ahead and its release is missing.`);
+    console.log(recovery.notes);
+    if (dryRun) {
+      console.log('Dry run: no files changed, no commit, no release created.');
+      return;
+    }
+    const url = createRelease(repo, recovery.tag, recovery.commitSha, recovery.notes);
+    console.log(`Recovered release ${recovery.tag}: ${url}`);
+    return;
   }
 
   const since = latest.published_at ?? latest.created_at;
@@ -202,22 +260,8 @@ function main() {
   const commit = git(['rev-parse', 'HEAD']);
   git(['push', 'origin', `HEAD:${branch}`]);
 
-  const notesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vital-release-'));
-  const notesFile = path.join(notesDir, `${tag}.md`);
-  fs.writeFileSync(notesFile, `${notes}\n`);
-  try {
-    const url = run('gh', [
-      'release', 'create', tag,
-      '--repo', repo,
-      '--target', commit,
-      '--title', tag,
-      '--notes-file', notesFile,
-      '--latest',
-    ]);
-    console.log(`Created release ${tag}: ${url}`);
-  } finally {
-    fs.rmSync(notesDir, { recursive: true, force: true });
-  }
+  const url = createRelease(repo, tag, commit, notes);
+  console.log(`Created release ${tag}: ${url}`);
 }
 
 try {
